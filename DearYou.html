@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DearYou Studio — สตูดิโอเขียนจดหมายดิจิทัล</title>
+
+  <!-- Google Fonts: Charm (ลายมืออ่อนช้อย), Prompt (ร่วมสมัย), Sarabun (อ่านสบายตา), Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&amp;family=Inter:wght@400;500;600&amp;family=Prompt:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  
+
+  <style>
+    /* Base Typography & Smooth Scrolling */
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: #f6f3ee;
+      color: #292524;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar for Studio Panel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 113, 108, 0.45);
+    }
+
+    /* Subtle Desk / Studio Background Texture */
+    .desk-surface {
+      background-color: #efeae1;
+      background-image:
+        radial-gradient(at 20% 25%, rgba(255, 251, 245, 0.85) 0px, transparent 55%),
+        radial-gradient(at 80% 75%, rgba(214, 203, 188, 0.55) 0px, transparent 60%),
+        radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    .receiver-desk-surface {
+      background-color: #e9e2d5;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(255, 253, 249, 0.9) 0%, rgba(226, 216, 200, 0.65) 55%, rgba(196, 183, 165, 0.8) 100%);
+    }
+
+    /* 3D Envelope Perspective & Physics */
+    .envelope-stage {
+      perspective: 1400px;
+    }
+
+    .envelope-3d-wrapper {
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+    }
+
+    /* Idle Gentle Float in Receiver Mode */
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(0.4deg);
+      }
+    }
+
+    .animate-idle-float {
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    /* Dreamy Aura Pulse */
+    @keyframes dreamyGlow {
+      0%, 100% {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(251, 191, 36, 0);
+      }
+      50% {
+        box-shadow: 0 28px 60px -10px rgba(0, 0, 0, 0.25), 0 0 42px 8px rgba(253, 224, 71, 0.45);
+      }
+    }
+
+    .dreamy-aura {
+      animation: dreamyGlow 2.4s ease-in-out infinite;
+    }
+
+    /* Pop Bounce Opening Effect */
+    @keyframes envelopePopBounce {
+      0% {
+        transform: scale(1) translateY(0);
+      }
+      35% {
+        transform: scale(1.06) translateY(-14px);
+      }
+      70% {
+        transform: scale(0.98) translateY(2px);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop-bounce {
+      animation: envelopePopBounce 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Top Flap Hinge */
+    .envelope-top-flap {
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      backface-visibility: visible;
+    }
+
+    .envelope-top-flap.slow-dreamy {
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-top-flap.open {
+      transform: rotateX(180deg);
+    }
+
+    /* Wax Seal Stamp Styling & Break Animation */
+    .wax-seal-btn {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 0.3s ease;
+    }
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.09);
+    }
+    .wax-seal-btn:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+    .wax-seal-btn.broken {
+      transform: translate(-50%, -50%) scale(1.45) rotate(14deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes sealPulseRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+      70% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+    }
+
+    .seal-pulse-ring {
+      animation: sealPulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Letter Peek Card Inside Envelope */
+    .inner-letter-peek {
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    /* Full Letter Reading Sheet Reveal */
+    .reading-sheet-overlay {
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Paper Themes */
+    .paper-ivory {
+      background-color: #fdfaf3;
+      background-image: radial-gradient(rgba(168, 145, 110, 0.08) 1px, transparent 0);
+      background-size: 16px 16px;
+      color: #2c241e;
+      border: 1px solid #e6dcc8;
+      box-shadow: 0 20px 50px rgba(44, 36, 30, 0.14);
+    }
+
+    .paper-vintage {
+      background-color: #f5ebd6;
+      background-image:
+        linear-gradient(to bottom, transparent 31px, rgba(146, 118, 82, 0.22) 32px),
+        radial-gradient(circle at 50% 50%, rgba(255, 248, 232, 0.4), rgba(194, 168, 128, 0.25));
+      background-size: 100% 32px, 100% 100%;
+      color: #3b2d1f;
+      border: 1px solid #d4bfa0;
+      box-shadow: 0 20px 50px rgba(59, 45, 31, 0.16);
+    }
+
+    .paper-gold {
+      background-color: #fffefb;
+      color: #292524;
+      border: 2px solid #d4af37;
+      box-shadow:
+        inset 0 0 0 6px #fffefb,
+        inset 0 0 0 7px rgba(212, 175, 55, 0.55),
+        0 22px 55px rgba(41, 37, 36, 0.15);
+    }
+
+    .paper-pastel {
+      background: linear-gradient(145deg, #fff5f7 0%, #fff0f3 50%, #fdf2f8 100%);
+      color: #4a2532;
+      border: 1.5px solid #f5c2d1;
+      box-shadow:
+        inset 0 0 0 8px rgba(255, 255, 255, 0.55),
+        0 20px 50px rgba(131, 56, 82, 0.12);
+    }
+
+    .paper-darkgold {
+      background: linear-gradient(160deg, #18181b 0%, #1e1b24 100%);
+      color: #f3d999;
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      box-shadow:
+        inset 0 0 0 6px rgba(24, 24, 27, 0.8),
+        inset 0 0 0 7px rgba(212, 175, 55, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Typography Classes */
+    .font-letter-charm {
+      font-family: 'Charm', cursive;
+      line-height: 1.95;
+    }
+    .font-letter-prompt {
+      font-family: 'Prompt', sans-serif;
+      line-height: 1.85;
+    }
+    .font-letter-sarabun {
+      font-family: 'Sarabun', sans-serif;
+      line-height: 1.85;
+    }
+
+    /* Custom Color Input Styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.top-0{top:0px}.bottom-3\.5{bottom:0.875rem}.bottom-\[12\%\]{bottom:12%}.left-4{left:1rem}.left-\[7\%\]{left:7%}.right-4{right:1rem}.right-\[7\%\]{right:7%}.top-\[10\%\]{top:10%}.top-\[51\%\]{top:51%}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-\[70\]{z-index:70}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.mb-3{margin-bottom:0.75rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[1\.52\/1\]{aspect-ratio:1.52/1}.h-1\.5{height:0.375rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-full{height:100%}.h-12{height:3rem}.h-16{height:4rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[58\%\]{height:58%}.min-h-\[540px\]{min-height:540px}.min-h-screen{min-height:100vh}.min-h-\[180px\]{min-height:180px}.w-1\.5{width:0.375rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-full{width:100%}.w-12{width:3rem}.w-16{width:4rem}.w-3\/4{width:75%}.w-4\/6{width:66.666667%}.w-5\/6{width:83.333333%}.w-7{width:1.75rem}.w-8{width:2rem}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-\[1440px\]{max-width:1440px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.max-w-\[390px\]{max-width:390px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-6{--tw-translate-y:1.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.select-none{-webkit-user-select:none;user-select:none}.resize-y{resize:vertical}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/90{border-color:rgb(253 230 138 / 0.9)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-200\/70{border-color:rgb(231 229 228 / 0.7)}.border-stone-200\/80{border-color:rgb(231 229 228 / 0.8)}.border-stone-300\/80{border-color:rgb(214 211 209 / 0.8)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9 / var(--tw-border-opacity, 1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-50\/60{background-color:rgb(250 250 249 / 0.6)}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.bg-stone-900{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.bg-stone-900\/45{background-color:rgb(28 25 23 / 0.45)}.bg-stone-900\/50{background-color:rgb(28 25 23 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/85{background-color:rgb(255 255 255 / 0.85)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-amber-100\/80{background-color:rgb(254 243 199 / 0.8)}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-current{background-color:currentColor}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-amber-700{--tw-gradient-from:#b45309 var(--tw-gradient-from-position);--tw-gradient-to:rgb(180 83 9 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-300{--tw-gradient-from:#fda4af var(--tw-gradient-from-position);--tw-gradient-to:rgb(253 164 175 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-amber-200{--tw-gradient-to:rgb(253 230 138 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fde68a var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-rose-800{--tw-gradient-to:#9f1239 var(--tw-gradient-to-position)}.to-sky-300{--tw-gradient-to:#7dd3fc var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-12{padding-bottom:3rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.accent-amber-700{accent-color:#b45309}.opacity-0{opacity:0}.opacity-40{opacity:0.4}.opacity-65{opacity:0.65}.opacity-70{opacity:0.7}.opacity-75{opacity:0.75}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-amber-700{--tw-ring-opacity:1;--tw-ring-color:rgb(180 83 9 / var(--tw-ring-opacity, 1))}.ring-stone-800{--tw-ring-opacity:1;--tw-ring-color:rgb(41 37 36 / var(--tw-ring-opacity, 1))}.ring-offset-2{--tw-ring-offset-width:2px}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.selection\:bg-amber-200 *::selection{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.selection\:text-stone-900 *::selection{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.selection\:bg-amber-200::selection{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.selection\:text-stone-900::selection{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.hover\:scale-110:hover{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-stone-300:hover{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100\/70:hover{background-color:rgb(245 245 244 / 0.7)}.hover\:bg-stone-200\/80:hover{background-color:rgb(231 229 228 / 0.8)}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-900:hover{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:from-amber-800:hover{--tw-gradient-from:#92400e var(--tw-gradient-from-position);--tw-gradient-to:rgb(146 64 14 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-rose-900:hover{--tw-gradient-to:#881337 var(--tw-gradient-to-position)}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.hover\:text-stone-900:hover{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:shadow:hover{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-amber-600:focus{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:h-14{height:3.5rem}.sm\:h-7{height:1.75rem}.sm\:h-\[72px\]{height:72px}.sm\:w-14{width:3.5rem}.sm\:w-7{width:1.75rem}.sm\:w-\[72px\]{width:72px}.sm\:max-w-\[440px\]{max-width:440px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:gap-3{gap:0.75rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:p-10{padding:2.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}}@media (min-width: 768px){.md\:p-12{padding:3rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:max-h-\[calc\(100vh-61px\)\]{max-height:calc(100vh - 61px)}.lg\:min-h-\[calc\(100vh-61px\)\]{min-height:calc(100vh - 61px)}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:overflow-y-auto{overflow-y:auto}}@media (min-width: 1280px){.xl\:col-span-5{grid-column:span 5 / span 5}.xl\:col-span-7{grid-column:span 7 / span 7}}</style><style>
+@media(min-width:1024px){#creator-studio > section{max-height:calc(100vh - 116px)}}.hidden{display:none!important}.dy-nav{max-width:1440px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dy-nav button,.dy-btn{border:1px solid #d9cabb;background:#fffaf3;padding:8px 12px;border-radius:10px;font:inherit;font-size:12px;color:#654c3b;cursor:pointer}.dy-nav button:hover,.dy-btn:hover{background:#eee1d1}.dy-primary{background:#843f45!important;color:white!important;border-color:#843f45!important}.dy-nav small{margin-left:auto;color:#786d62;font-size:11px}.dy-dialog{position:fixed;inset:0;margin:auto;width:min(600px,calc(100% - 24px));max-height:88vh;overflow:auto;border:1px solid #dacbbb;border-radius:20px;padding:24px;background:#fffcf7;color:#382d27;box-shadow:0 20px 80px #34251955;z-index:90;font-size:14px}.dy-dialog::backdrop{background:#2c241b88;backdrop-filter:blur(3px)}.dy-dialog h2{font-size:22px;font-weight:600;margin-bottom:12px}.dy-dialog h3{font-size:15px;font-weight:600;margin:14px 0 8px}.dy-dialog p{font-size:12px;color:#76695e;line-height:1.6;margin:8px 0}.dy-dialog label{display:block;font-size:12px;margin:12px 0 5px}.dy-dialog input:not([type=checkbox]),.dy-dialog select,.dy-dialog textarea{width:100%;border:1px solid #d8cabc;background:white;border-radius:9px;padding:9px;font:inherit;font-size:13px}.dy-dialog textarea{min-height:90px;resize:vertical}.dy-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.dy-close{float:right}.dy-list{display:grid;gap:9px;margin-top:10px}.dy-item{padding:12px;border:1px solid #e4d8ca;border-radius:12px;background:#fff}.dy-item strong{display:block;overflow-wrap:anywhere}.dy-item small{color:#7d7063;font-size:11px}.dy-extra{margin-top:24px;border-top:1px solid currentColor;padding-top:15px}.dy-extra img{width:100%;max-height:360px;object-fit:contain;border-radius:8px}.dy-extra figure{margin:14px 0}.dy-extra figcaption{font-size:12px;margin-top:6px;white-space:pre-wrap}.dy-extra audio{width:100%;margin:10px 0}.dy-extra details{border:1px solid #a98b7180;padding:12px;margin:8px 0;border-radius:10px}.dy-extra summary{cursor:pointer;font-weight:bold}.dy-extra .dy-message{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0}.dy-extra .dy-gift{font-size:24px;text-align:center;padding:10px}.dy-banner{font-size:12px;color:#80614a}.dy-error{color:#9d303b!important;white-space:pre-wrap}.dy-good{color:#386347!important}.dy-gate{position:fixed;inset:0;z-index:100;background:#f6f3ee;display:grid;place-items:center;padding:20px}.dy-gate section{width:min(440px,100%);background:#fffaf3;border:1px solid #d9cabb;border-radius:22px;padding:30px;text-align:center}.dy-gate input{width:100%;border:1px solid #d9cabb;padding:10px;border-radius:9px;margin:10px 0}.dy-gate h2{font-size:24px;font-weight:600}.dy-gate p{font-size:13px;margin:10px 0}.dy-dialog button:focus-visible,.dy-nav button:focus-visible{outline:2px solid #843f45;outline-offset:2px}@media(max-width:600px){.dy-nav small{width:100%;margin:0}.dy-dialog{padding:17px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body *{visibility:hidden}#receiver-paper-mount,#receiver-paper-mount *,#creator-paper-mount,#creator-paper-mount *{visibility:visible}body:has(#receiver-mode:not(.hidden)) #creator-paper-mount,body:has(#receiver-mode:not(.hidden)) #creator-paper-mount *{visibility:hidden}body:has(#receiver-mode.hidden) #receiver-paper-mount,body:has(#receiver-mode.hidden) #receiver-paper-mount *{visibility:hidden}#receiver-paper-mount,#creator-paper-mount{position:absolute;inset:0;width:100%;margin:0}#receiver-mode,#receiver-reading-overlay{position:static;overflow:visible;background:none;opacity:1;transform:none}#creator-studio{display:block}#creator-studio section{overflow:visible;max-height:none}}
+</style>
+<style>.dy-btn:disabled{opacity:.5;cursor:not-allowed}.dy-dialog h3{margin-top:16px;font-size:15px;font-weight:600}.dy-dialog p{overflow-wrap:anywhere}</style></head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Fullscreen Particle Canvas (Non-blocking overlay for Opening Visual Effects) -->
+  <canvas id="particle-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50" width="1314" height="573"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (CREATOR STUDIO MODE)                              -->
+  <!-- ===================================================================== -->
+  <header id="creator-header" class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-700 to-rose-800 text-amber-50 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-stone-800 leading-tight">
+            DearYou Studio
+          </h1>
+          <p class="text-[11px] sm:text-xs text-stone-500">สตูดิโอเขียนจดหมายดิจิทัลสุดประณีต</p>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" id="btn-enter-receiver" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200/80 text-stone-800 border border-stone-300/80 transition active:scale-95">
+          <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span>ทดลองเปิดซอง</span>
+        </button>
+
+        <button type="button" id="btn-open-share" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gradient-to-r from-amber-700 to-rose-800 hover:from-amber-800 hover:to-rose-900 text-white shadow-sm hover:shadow transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"></path>
+          </svg>
+          <span>ส่งออกไฟล์จดหมาย (.html)</span>
+        </button>
+      </div>
+    </div>
+<nav class="dy-nav" aria-label="เครื่องมือ DearYou"><button id="dy-new">＋ จดหมายใหม่</button><button id="dy-templates">เทมเพลต</button><button id="dy-media">ความทรงจำ / เสียง</button><button id="dy-library">จดหมายของฉัน</button><button id="dy-save" class="dy-primary">บันทึกฉบับร่าง</button><button id="dy-account">บัญชี / เข้าสู่ระบบ</button><button id="dy-share-online">แชร์ออนไลน์ / ส่งออกเพิ่มเติม</button><small id="dy-status" role="status">โหมดในเครื่อง</small></nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CREATOR STUDIO WORKSPACE (2-COLUMN RESPONSIVE LAYOUT)                 -->
+  <!-- ===================================================================== -->
+  <main id="creator-studio" class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- LEFT COLUMN: EDITOR & CUSTOMIZATION PANEL -->
+    <section class="lg:col-span-5 xl:col-span-5 bg-white border-r border-stone-200/80 p-4 sm:p-6 space-y-6 lg:max-h-[calc(100vh-61px)] lg:overflow-y-auto">
+
+      <!-- Card 1: Letter Content -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2 text-stone-800 font-semibold text-sm border-b border-stone-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">1</span>
+          <h2>เนื้อหาในจดหมาย</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-recipient" class="block text-xs font-medium text-stone-600 mb-1">ถึง (ชื่อผู้รับหน้าซอง)</label>
+            <input type="text" id="input-recipient" placeholder="เช่น คุณคนพิเศษ" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:border-amber-600 focus:outline-none text-sm transition">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="input-date" class="block text-xs font-medium text-stone-600">วันที่</label>
+              <button type="button" id="btn-fill-today" class="text-[11px] text-amber-700 hover:underline font-medium">ใช้วันนี้</button>
+            </div>
+            <input type="text" id="input-date" placeholder="เช่น 27 พฤศจิกายน 2569" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:border-amber-600 focus:outline-none text-sm transition">
+          </div>
+        </div>
+
+        <div>
+          <label for="input-subject" class="block text-xs font-medium text-stone-600 mb-1">หัวข้อหรือคำขึ้นต้นจดหมาย</label>
+          <input type="text" id="input-subject" placeholder="เช่น ถึงเธอในวันที่ท้องฟ้าสดใส..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:border-amber-600 focus:outline-none text-sm transition">
+        </div>
+
+        <div>
+          <label for="input-body" class="block text-xs font-medium text-stone-600 mb-1">ข้อความในจดหมาย</label>
+          <textarea id="input-body" rows="6" placeholder="เขียนความรู้สึกหรือเรื่องราวที่อยากส่งต่อ..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:border-amber-600 focus:outline-none text-sm leading-relaxed transition resize-y"></textarea>
+        </div>
+
+        <div>
+          <label for="input-sender" class="block text-xs font-medium text-stone-600 mb-1">ลงชื่อผู้ส่ง</label>
+          <input type="text" id="input-sender" placeholder="เช่น ด้วยรักและคิดถึงเสมอ" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:border-amber-600 focus:outline-none text-sm transition">
+        </div>
+      </div>
+
+      <!-- Card 2: Envelope Color & Paper Style -->
+      <div class="space-y-4 pt-2 border-t border-stone-100">
+        <div class="flex items-center gap-2 text-stone-800 font-semibold text-sm border-b border-stone-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center text-xs font-bold">2</span>
+          <h2>สีซองจดหมายและกระดาษ</h2>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-stone-600">เลือกสีซองจดหมาย (ปรับแสงเงาอัตโนมัติ)</span>
+            <span id="envelope-color-hex" class="text-[11px] font-mono text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">#8B2635</span>
+          </div>
+          <div id="envelope-color-presets" class="flex flex-wrap items-center gap-2.5">
+            <button type="button" data-color="#8B2635" title="แดงเบอร์กันดี (Burgundy)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none ring-2 ring-offset-2 ring-amber-700 scale-110" style="background-color: #8B2635;"></button>
+          
+            <button type="button" data-color="#F3EAD8" title="ครีมงาช้าง (Warm Ivory)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #F3EAD8;"></button>
+          
+            <button type="button" data-color="#D8A7B1" title="ชมพูกลีบกุหลาบ (Dusty Rose)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #D8A7B1;"></button>
+          
+            <button type="button" data-color="#7A8B76" title="เขียวมะกอก (Sage Green)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #7A8B76;"></button>
+          
+            <button type="button" data-color="#1E293B" title="น้ำเงินมิดไนท์ (Midnight Navy)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #1E293B;"></button>
+          
+            <button type="button" data-color="#B8A9C9" title="ม่วงลาเวนเดอร์ (Soft Lavender)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #B8A9C9;"></button>
+          
+            <button type="button" data-color="#B08968" title="น้ำตาลคาราเมล (Kraft Caramel)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #B08968;"></button>
+          
+            <button type="button" data-color="#27272A" title="ดำชาร์โคล (Velvet Charcoal)" class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none border border-stone-300" style="background-color: #27272A;"></button>
+          
+          <label title="เลือกสีซองอิสระ (Custom Color)" class="relative w-8 h-8 rounded-full border border-dashed border-stone-400 flex items-center justify-center cursor-pointer hover:scale-110 transition overflow-hidden bg-gradient-to-tr from-rose-300 via-amber-200 to-sky-300">
+            <input type="color" id="custom-envelope-color" value="#8B2635" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+            <span class="text-xs font-bold text-stone-800 pointer-events-none">+</span>
+          </label>
+        </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-stone-600 mb-2">สไตล์กระดาษด้านใน</span>
+          <div id="paper-theme-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-paper="ivory" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition border-amber-700 bg-amber-50/70 ring-1 ring-amber-700">
+              <span class="w-5 h-5 rounded-full border border-stone-300 shrink-0" style="background-color: #fdfaf3;"></span>
+              <span class="text-xs font-medium text-stone-800 truncate">กระดาษงาช้าง</span>
+            </button>
+          
+            <button type="button" data-paper="vintage" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="w-5 h-5 rounded-full border border-stone-300 shrink-0" style="background-color: #f5ebd6;"></span>
+              <span class="text-xs font-medium text-stone-800 truncate">วินเทจมีเส้น</span>
+            </button>
+          
+            <button type="button" data-paper="gold" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="w-5 h-5 rounded-full border border-stone-300 shrink-0" style="background-color: #fffefb;"></span>
+              <span class="text-xs font-medium text-stone-800 truncate">ขอบทองหรูหรา</span>
+            </button>
+          
+            <button type="button" data-paper="pastel" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="w-5 h-5 rounded-full border border-stone-300 shrink-0" style="background-color: #fff0f3;"></span>
+              <span class="text-xs font-medium text-stone-800 truncate">ชมพูพาสเทล</span>
+            </button>
+          
+            <button type="button" data-paper="darkgold" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="w-5 h-5 rounded-full border border-stone-300 shrink-0" style="background-color: #18181b;"></span>
+              <span class="text-xs font-medium text-stone-800 truncate">ดำอักษรทอง</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-stone-600 mb-2">รูปแบบตัวอักษร</span>
+          <div id="font-options" class="grid grid-cols-3 gap-2">
+            <button type="button" data-font="charm" class="p-2.5 rounded-xl border text-center transition border-amber-700 bg-amber-50/70 ring-1 ring-amber-700">
+              <div class="text-base font-medium text-stone-800" style="font-family: 'Charm', sans-serif;">กข Abc</div>
+              <div class="text-[11px] text-stone-500 mt-0.5 truncate">ลายมืออ่อนช้อย</div>
+            </button>
+          
+            <button type="button" data-font="prompt" class="p-2.5 rounded-xl border text-center transition border-stone-200 hover:border-stone-300 bg-white">
+              <div class="text-base font-medium text-stone-800" style="font-family: 'Prompt', sans-serif;">กข Abc</div>
+              <div class="text-[11px] text-stone-500 mt-0.5 truncate">ร่วมสมัยอบอุ่น</div>
+            </button>
+          
+            <button type="button" data-font="sarabun" class="p-2.5 rounded-xl border text-center transition border-stone-200 hover:border-stone-300 bg-white">
+              <div class="text-base font-medium text-stone-800" style="font-family: 'Sarabun', sans-serif;">กข Abc</div>
+              <div class="text-[11px] text-stone-500 mt-0.5 truncate">คลาสสิกอ่านง่าย</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Wax Seal Customization -->
+      <div class="space-y-4 pt-2 border-t border-stone-100">
+        <div class="flex items-center gap-2 text-stone-800 font-semibold text-sm border-b border-stone-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">3</span>
+          <h2>ตราประทับครั่งปิดผนึกซอง</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <span class="block text-xs font-medium text-stone-600 mb-2">สีครั่งประทับ</span>
+            <div id="wax-color-options" class="flex flex-wrap items-center gap-2">
+            <button type="button" data-wax-color="crimson" title="แดงครั่งคลาสสิก" class="w-7 h-7 rounded-full transition-transform hover:scale-110 " style="background: radial-gradient(circle at 30% 30%, #DC2626, #991B1B);"></button>
+          
+            <button type="button" data-wax-color="gold" title="ทองแชมเปญ" class="w-7 h-7 rounded-full transition-transform hover:scale-110 ring-2 ring-offset-2 ring-stone-800 scale-110" style="background: radial-gradient(circle at 30% 30%, #F59E0B, #B45309);"></button>
+          
+            <button type="button" data-wax-color="rose" title="โรสโกลด์" class="w-7 h-7 rounded-full transition-transform hover:scale-110 " style="background: radial-gradient(circle at 30% 30%, #F472B6, #BE185D);"></button>
+          
+            <button type="button" data-wax-color="emerald" title="เขียวมรกต" class="w-7 h-7 rounded-full transition-transform hover:scale-110 " style="background: radial-gradient(circle at 30% 30%, #10B981, #065F46);"></button>
+          
+            <button type="button" data-wax-color="royal" title="น้ำเงินรอยัล" class="w-7 h-7 rounded-full transition-transform hover:scale-110 " style="background: radial-gradient(circle at 30% 30%, #3B82F6, #1E3A8A);"></button>
+          </div>
+          </div>
+          <div>
+            <span class="block text-xs font-medium text-stone-600 mb-2">สัญลักษณ์บนตราครั่ง</span>
+            <div id="wax-icon-options" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-wax-icon="heart" title="หัวใจ" class="w-8 h-8 rounded-lg border flex items-center justify-center transition border-amber-700 bg-amber-100/80 text-amber-900">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+            </button>
+          
+            <button type="button" data-wax-icon="star" title="ประกายดาว" class="w-8 h-8 rounded-lg border flex items-center justify-center transition border-stone-200 text-stone-600 hover:bg-stone-100">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path></svg>
+            </button>
+          
+            <button type="button" data-wax-icon="flower" title="ดอกไม้" class="w-8 h-8 rounded-lg border flex items-center justify-center transition border-stone-200 text-stone-600 hover:bg-stone-100">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02.19c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-.19c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.59-1.85-1.43-2.25.84-.4 1.43-1.25 1.43-2.25 0-1.38-1.12-2.5-2.5-2.5-.53 0-1.01.16-1.42.44l.02-.19C14.5 2.12 13.38 1 12 1S9.5 2.12 9.5 3.5l.02.19c-.4-.28-.89-.44-1.42-.44-1.38 0-2.5 1.12-2.5 2.5 0 1 .59 1.85 1.43 2.25-.84.4-1.43 1.25-1.43 2.25zM12 5.5c1.38 0 2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5S9.5 9.38 9.5 8s1.12-2.5 2.5-2.5zM3 13c0 4.97 4.03 9 9 9 0-4.97-4.03-9-9-9z"></path></svg>
+            </button>
+          
+            <button type="button" data-wax-icon="crown" title="มงกุฎ" class="w-8 h-8 rounded-lg border flex items-center justify-center transition border-stone-200 text-stone-600 hover:bg-stone-100">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"></path></svg>
+            </button>
+          
+            <button type="button" data-wax-icon="feather" title="ขนนก" class="w-8 h-8 rounded-lg border flex items-center justify-center transition border-stone-200 text-stone-600 hover:bg-stone-100">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5l6.74-6.76zM2 22l5.5-5.5"></path></svg>
+            </button>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Opening Animation & Particle Effects -->
+      <div class="space-y-4 pt-2 border-t border-stone-100">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+          <div class="flex items-center gap-2 text-stone-800 font-semibold text-sm">
+            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-bold">4</span>
+            <h2>อนิเมชั่นและเอฟเฟกต์ตอนเปิดซอง</h2>
+          </div>
+          <button type="button" id="btn-test-effect" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition active:scale-95">
+            <span>✨ ทดสอบเอฟเฟกต์</span>
+          </button>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-stone-600 mb-2">รูปแบบอนิเมชั่นการเปิดซอง</span>
+          <div id="animation-style-options" class="space-y-2">
+            <button type="button" data-anim="classic" class="w-full p-3 rounded-xl border text-left transition border-amber-700 bg-amber-50/70 ring-1 ring-amber-700">
+              <div class="text-xs font-semibold text-stone-800">1. คลาสสิกนุ่มนวล (Classic Glide)</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">คลี่ฝาซองออกอย่างสง่างาม แล้วค่อยๆ เลื่อนแผ่นจดหมายขึ้นมาอ่าน</div>
+            </button>
+          
+            <button type="button" data-anim="dreamy" class="w-full p-3 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <div class="text-xs font-semibold text-stone-800">2. ชวนฝันเปล่งประกาย (Dreamy Aura)</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">ซองเปล่งแสงออร่าสีทองนวล ฝาซองเปิดช้าๆ อย่างละมุนชวนประทับใจ</div>
+            </button>
+          
+            <button type="button" data-anim="pop" class="w-full p-3 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <div class="text-xs font-semibold text-stone-800">3. เด้งสดใสเซอร์ไพรส์ (Playful Pop)</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">ซองกระเด้งตัวขึ้นอย่างมีชีวิตชีวา พร้อมปล่อยเอฟเฟกต์พุ่งกระจายทันที</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-stone-600 mb-2">เอฟเฟกต์พิเศษเมื่อซองเปิดออก</span>
+          <div id="particle-effect-options" class="grid grid-cols-2 gap-2">
+            <button type="button" data-effect="sakura" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-amber-700 bg-amber-50/70 ring-1 ring-amber-700">
+              <span class="text-base">🌸</span>
+              <span class="text-xs font-medium text-stone-800 truncate">กลีบซากุระโปรยปราย</span>
+            </button>
+          
+            <button type="button" data-effect="hearts" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="text-base">💖</span>
+              <span class="text-xs font-medium text-stone-800 truncate">หัวใจลอยละมุน</span>
+            </button>
+          
+            <button type="button" data-effect="gold_sparkle" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="text-base">✨</span>
+              <span class="text-xs font-medium text-stone-800 truncate">ประกายดาวสีทอง</span>
+            </button>
+          
+            <button type="button" data-effect="confetti" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="text-base">🎉</span>
+              <span class="text-xs font-medium text-stone-800 truncate">คอนเฟตติเฉลิมฉลอง</span>
+            </button>
+          
+            <button type="button" data-effect="butterflies" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="text-base">🦋</span>
+              <span class="text-xs font-medium text-stone-800 truncate">ผีเสื้อเรืองแสง</span>
+            </button>
+          
+            <button type="button" data-effect="fireflies" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="text-base">🕯️</span>
+              <span class="text-xs font-medium text-stone-800 truncate">หิ่งห้อยแสงอุ่น</span>
+            </button>
+          
+            <button type="button" data-effect="none" class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition border-stone-200 hover:border-stone-300 bg-white">
+              <span class="text-base">🤍</span>
+              <span class="text-xs font-medium text-stone-800 truncate">เรียบหรูไร้เอฟเฟกต์</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Music Box Sound Switch -->
+        <label class="flex items-center justify-between p-3 rounded-xl bg-stone-50 border border-stone-200/80 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">🎵</span>
+            <div>
+              <div class="text-xs font-semibold text-stone-800">เสียงกล่องดนตรีตอนเปิดซอง</div>
+              <div class="text-[11px] text-stone-500">บรรเลงโน้ตดนตรีเบาๆ เมื่อผู้รับแตะเปิดผนึกครั่ง</div>
+            </div>
+          </div>
+          <input type="checkbox" id="toggle-sound" class="w-4 h-4 accent-amber-700 rounded cursor-pointer" checked="">
+        </label>
+      </div>
+
+      <!-- Bottom Quick CTA -->
+      <div class="pt-2 pb-4">
+        <button type="button" id="btn-bottom-test-open" class="w-full py-3 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <span>ลองสัมผัสประสบการณ์ตอนผู้รับเปิดซอง</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE INTERACTIVE PREVIEW STAGE -->
+    <section class="lg:col-span-7 xl:col-span-7 desk-surface p-4 sm:p-8 flex flex-col items-center justify-between min-h-[540px] lg:min-h-[calc(100vh-61px)] relative">
+      <!-- Preview Mode Toggle Pill -->
+      <div class="w-full max-w-xl flex flex-wrap items-center justify-between gap-2 z-10">
+        <span class="text-xs font-medium text-stone-500 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full border border-stone-200/70">
+          ตัวอย่างแบบเรียลไทม์ (Live Preview)
+        </span>
+        <div class="inline-flex p-1 rounded-xl bg-white/90 backdrop-blur border border-stone-200/80 shadow-xs">
+          <button type="button" id="preview-tab-envelope" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-white transition">
+            หน้าซองจดหมาย
+          </button>
+          <button type="button" id="preview-tab-paper" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+            กระดาษด้านใน
+          </button>
+        </div>
+      </div>
+
+      <!-- Envelope Live Preview Container -->
+      <div id="live-envelope-container" class="my-auto py-8 w-full flex flex-col items-center justify-center">
+        <div id="creator-envelope-mount" class="w-full flex justify-center">
+        <div class="envelope-stage w-full max-w-[390px] sm:max-w-[440px] mx-auto select-none">
+          <div id="creator-envelope-wrapper" class="envelope-3d-wrapper relative w-full aspect-[1.52/1] rounded-2xl shadow-2xl  " style="background-color: rgb(90, 25, 34);">
+            <!-- Inner Letter Card Peek (Rises up when flap opens) -->
+            <div id="creator-letter-peek" class="inner-letter-peek absolute left-[7%] right-[7%] top-[10%] bottom-[12%] rounded-xl p-4 flex flex-col justify-between z-10 pointer-events-none paper-ivory" style="transform: translateY(0px);">
+              <div class="text-xs opacity-75 truncate">ถึงเธอในวันที่ท้องฟ้าสดใส...</div>
+              <div class="space-y-1.5 opacity-40">
+                <div class="h-1.5 rounded-full bg-current w-5/6"></div>
+                <div class="h-1.5 rounded-full bg-current w-4/6"></div>
+                <div class="h-1.5 rounded-full bg-current w-3/4"></div>
+              </div>
+              <div class="text-[11px] text-right opacity-70 truncate">ด้วยรักและคิดถึงเสมอ</div>
+            </div>
+
+            <!-- Envelope Front Pocket (Left, Right, and Bottom Folds via SVG) -->
+            <svg class="absolute inset-0 w-full h-full z-20 rounded-2xl pointer-events-none" viewBox="0 0 440 290" preserveAspectRatio="none">
+              <!-- Left Flap -->
+              <polygon points="0,0 220,152 0,290" fill="rgb(144, 47, 61)" stroke="rgba(255,255,255,0.16)" stroke-width="1"></polygon>
+              <!-- Right Flap -->
+              <polygon points="440,0 220,152 440,290" fill="rgb(144, 47, 61)" stroke="rgba(255,255,255,0.16)" stroke-width="1"></polygon>
+              <!-- Bottom Flap -->
+              <polygon points="0,290 220,136 440,290" fill="rgb(155, 68, 81)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"></polygon>
+            </svg>
+
+            <!-- Recipient Address Plate on Lower Right/Bottom -->
+            <div class="absolute bottom-3.5 left-4 right-4 z-20 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl backdrop-blur-xs pointer-events-none" style="background-color: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider font-medium" style="color: rgba(250,246,240,0.75);">
+                  ถึงผู้รับ (To)
+                </div>
+                <div class="text-xs sm:text-sm font-semibold truncate" style="color: #FAF6F0;">
+                  คุณคนพิเศษ
+                </div>
+              </div>
+              <div class="text-[11px] shrink-0 font-medium" style="color: rgba(250,246,240,0.75);">
+                27 พฤศจิกายน 2569
+              </div>
+            </div>
+
+            <!-- Top Hinged Flap (3D RotateX on Open) -->
+            <div id="creator-top-flap" class="envelope-top-flap  absolute inset-x-0 top-0 h-[58%] z-30 pointer-events-none">
+              <svg class="w-full h-full drop-shadow-md" viewBox="0 0 440 168" preserveAspectRatio="none">
+                <polygon points="0,0 440,0 220,165" fill="rgb(151, 60, 73)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"></polygon>
+              </svg>
+            </div>
+
+            <!-- Interactive Wax Seal Stamp in Center -->
+            <button type="button" id="creator-wax-seal" aria-label="เปิดผนึกตราครั่ง" title="คลิกเพื่อเปิดผนึกจดหมาย" class="wax-seal-btn absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full flex items-center justify-center shadow-xl focus:outline-none cursor-pointer" style="
+                background: radial-gradient(circle at 32% 30%, #F59E0B, #B45309 72%);
+                box-shadow: 0 10px 24px rgba(0,0,0,0.32), inset 0 2px 4px rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.35);
+              ">
+              
+              <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center" style="border-color: rgba(255,255,255,0.28); color: #FEF3C7;">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7 drop-shadow-xs" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+        <p class="mt-6 text-xs text-stone-500 text-center">
+          คลิกที่ตราประทับครั่งบนซอง หรือกด <strong class="text-stone-700">"ทดลองเปิดซอง"</strong> เพื่อดูอนิเมชั่นจริง
+        </p>
+      </div>
+
+      <!-- Paper Live Preview Container -->
+      <div id="live-paper-container" class="hidden my-auto py-6 w-full max-w-xl">
+        <div id="creator-paper-mount">
+        <article class="relative rounded-2xl p-6 sm:p-10 md:p-12 transition-all paper-ivory font-letter-charm">
+          <!-- Decorative Mini Wax Stamp Top Right -->
+          <div class="flex items-start justify-between gap-4 mb-6 pb-4 border-b border-current/15">
+            <div>
+              <div class="text-xs opacity-65 font-sans">
+                ถึง คุณคนพิเศษ
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold mt-1">
+                ถึงเธอในวันที่ท้องฟ้าสดใส...
+              </h3>
+            </div>
+            <div class="flex flex-col items-end shrink-0 gap-1.5">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center shadow-sm" style="background: radial-gradient(circle at 30% 30%, #F59E0B, #B45309); color: #FEF3C7;">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+              </div>
+              <span class="text-xs opacity-70 font-sans">27 พฤศจิกายน 2569</span>
+            </div>
+          </div>
+
+          <!-- Letter Body Content -->
+          <div class="text-base sm:text-lg whitespace-pre-line break-words min-h-[180px]">
+            <p class="mb-3">สวัสดี,</p><br><p class="mb-3">ขอบคุณที่เข้ามาเป็นเรื่องราวดีๆ ในทุกวันของเรา จดหมายฉบับนี้ตั้งใจเลือกสีซองและบรรจงเขียนขึ้นเพื่อส่งต่อความรู้สึกดีๆ ให้กับเธอ</p><br><p class="mb-3">ขอให้วันนี้เป็นวันที่เต็มไปด้วยรอยยิ้มและความสุขเสมอนะ</p>
+          </div>
+
+          <!-- Signature Footer -->
+          <div class="mt-8 pt-4 border-t border-current/10 flex justify-end">
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-semibold">
+                ด้วยรักและคิดถึงเสมอ
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      </div>
+
+      <!-- Subtle Footer Note -->
+      <div class="text-[11px] text-stone-400 text-center">
+        ออกแบบเสร็จแล้ว กด <strong>ส่งออกไฟล์จดหมาย (.html)</strong> แล้วแนบไฟล์ส่งให้ผู้รับเปิดด้วยเบราว์เซอร์ได้ ไม่ต้องมีเซิร์ฟเวอร์ · ไฟล์ไม่มีระบบล็อกเวลาหรือรหัสผ่าน
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- RECEIVER EXPERIENCE MODE (FULLSCREEN INTERACTIVE ENVELOPE OPENING)    -->
+  <!-- ===================================================================== -->
+  <section id="receiver-mode" class="fixed inset-0 z-40 receiver-desk-surface flex flex-col overflow-y-auto hidden">
+    <!-- Top Floating Bar -->
+    <div class="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8 py-4">
+      <button type="button" id="btn-receiver-back" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 hover:bg-white backdrop-blur text-stone-700 text-xs sm:text-sm font-medium shadow-sm border border-stone-200/80 transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+        </svg>
+        <span id="receiver-back-label">เขียนจดหมายของคุณเอง</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-receiver-sound-toggle" title="เปิด/ปิดเสียงกล่องดนตรี" class="p-2.5 rounded-full bg-white/85 hover:bg-white backdrop-blur shadow-sm border border-stone-200/80 transition active:scale-95"><svg class="w-4 h-4 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"></path></svg></button>
+        <button type="button" id="btn-replay-opening" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 hover:bg-white backdrop-blur text-stone-700 text-xs sm:text-sm font-medium shadow-sm border border-stone-200/80 transition active:scale-95">
+          <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+          </svg>
+          <span>เล่นอนิเมชั่นซ้ำ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Envelope Stage -->
+    <div class="flex-1 flex flex-col items-center justify-center px-4 pb-12">
+      <div id="receiver-envelope-mount" class="w-full flex justify-center">
+        <div class="envelope-stage w-full max-w-[390px] sm:max-w-[440px] mx-auto select-none">
+          <div id="receiver-envelope-wrapper" class="envelope-3d-wrapper relative w-full aspect-[1.52/1] rounded-2xl shadow-2xl animate-idle-float " style="background-color: rgb(90, 25, 34);">
+            <!-- Inner Letter Card Peek (Rises up when flap opens) -->
+            <div id="receiver-letter-peek" class="inner-letter-peek absolute left-[7%] right-[7%] top-[10%] bottom-[12%] rounded-xl p-4 flex flex-col justify-between z-10 pointer-events-none paper-ivory" style="transform: translateY(0px);">
+              <div class="text-xs opacity-75 truncate">ถึงเธอในวันที่ท้องฟ้าสดใส...</div>
+              <div class="space-y-1.5 opacity-40">
+                <div class="h-1.5 rounded-full bg-current w-5/6"></div>
+                <div class="h-1.5 rounded-full bg-current w-4/6"></div>
+                <div class="h-1.5 rounded-full bg-current w-3/4"></div>
+              </div>
+              <div class="text-[11px] text-right opacity-70 truncate">ด้วยรักและคิดถึงเสมอ</div>
+            </div>
+
+            <!-- Envelope Front Pocket (Left, Right, and Bottom Folds via SVG) -->
+            <svg class="absolute inset-0 w-full h-full z-20 rounded-2xl pointer-events-none" viewBox="0 0 440 290" preserveAspectRatio="none">
+              <!-- Left Flap -->
+              <polygon points="0,0 220,152 0,290" fill="rgb(144, 47, 61)" stroke="rgba(255,255,255,0.16)" stroke-width="1"></polygon>
+              <!-- Right Flap -->
+              <polygon points="440,0 220,152 440,290" fill="rgb(144, 47, 61)" stroke="rgba(255,255,255,0.16)" stroke-width="1"></polygon>
+              <!-- Bottom Flap -->
+              <polygon points="0,290 220,136 440,290" fill="rgb(155, 68, 81)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"></polygon>
+            </svg>
+
+            <!-- Recipient Address Plate on Lower Right/Bottom -->
+            <div class="absolute bottom-3.5 left-4 right-4 z-20 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl backdrop-blur-xs pointer-events-none" style="background-color: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider font-medium" style="color: rgba(250,246,240,0.75);">
+                  ถึงผู้รับ (To)
+                </div>
+                <div class="text-xs sm:text-sm font-semibold truncate" style="color: #FAF6F0;">
+                  คุณคนพิเศษ
+                </div>
+              </div>
+              <div class="text-[11px] shrink-0 font-medium" style="color: rgba(250,246,240,0.75);">
+                27 พฤศจิกายน 2569
+              </div>
+            </div>
+
+            <!-- Top Hinged Flap (3D RotateX on Open) -->
+            <div id="receiver-top-flap" class="envelope-top-flap  absolute inset-x-0 top-0 h-[58%] z-30 pointer-events-none">
+              <svg class="w-full h-full drop-shadow-md" viewBox="0 0 440 168" preserveAspectRatio="none">
+                <polygon points="0,0 440,0 220,165" fill="rgb(151, 60, 73)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"></polygon>
+              </svg>
+            </div>
+
+            <!-- Interactive Wax Seal Stamp in Center -->
+            <button type="button" id="receiver-wax-seal" aria-label="เปิดผนึกตราครั่ง" title="คลิกเพื่อเปิดผนึกจดหมาย" class="wax-seal-btn absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full flex items-center justify-center shadow-xl focus:outline-none cursor-pointer" style="
+                background: radial-gradient(circle at 32% 30%, #F59E0B, #B45309 72%);
+                box-shadow: 0 10px 24px rgba(0,0,0,0.32), inset 0 2px 4px rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.35);
+              ">
+              <span class="seal-pulse-ring absolute inset-0 rounded-full border-2" style="border-color: #F59E0B;"></span>
+              <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center" style="border-color: rgba(255,255,255,0.28); color: #FEF3C7;">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7 drop-shadow-xs" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="receiver-prompt-badge" class="mt-8 px-4 py-2 rounded-full bg-white/80 backdrop-blur border border-stone-200/80 shadow-xs text-xs sm:text-sm text-stone-700 font-medium transition-opacity duration-500" style="opacity: 1;">
+        ✨ แตะที่ตราประทับครั่งกลางซองเพื่อเปิดอ่านจดหมาย
+      </div>
+    </div>
+
+    <!-- Full Letter Reading Sheet Overlay (Revealed after envelope opens) -->
+    <div id="receiver-reading-overlay" class="hidden reading-sheet-overlay opacity-0 translate-y-6 fixed inset-0 z-40 bg-stone-900/45 backdrop-blur-xs overflow-y-auto py-10 px-4 flex flex-col items-center">
+      <div class="w-full max-w-2xl my-auto space-y-5">
+        <div id="receiver-paper-mount">
+        <article class="relative rounded-2xl p-6 sm:p-10 md:p-12 transition-all paper-ivory font-letter-charm">
+          <!-- Decorative Mini Wax Stamp Top Right -->
+          <div class="flex items-start justify-between gap-4 mb-6 pb-4 border-b border-current/15">
+            <div>
+              <div class="text-xs opacity-65 font-sans">
+                ถึง คุณคนพิเศษ
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold mt-1">
+                ถึงเธอในวันที่ท้องฟ้าสดใส...
+              </h3>
+            </div>
+            <div class="flex flex-col items-end shrink-0 gap-1.5">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center shadow-sm" style="background: radial-gradient(circle at 30% 30%, #F59E0B, #B45309); color: #FEF3C7;">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+              </div>
+              <span class="text-xs opacity-70 font-sans">27 พฤศจิกายน 2569</span>
+            </div>
+          </div>
+
+          <!-- Letter Body Content -->
+          <div class="text-base sm:text-lg whitespace-pre-line break-words min-h-[180px]">
+            <p class="mb-3">สวัสดี,</p><br><p class="mb-3">ขอบคุณที่เข้ามาเป็นเรื่องราวดีๆ ในทุกวันของเรา จดหมายฉบับนี้ตั้งใจเลือกสีซองและบรรจงเขียนขึ้นเพื่อส่งต่อความรู้สึกดีๆ ให้กับเธอ</p><br><p class="mb-3">ขอให้วันนี้เป็นวันที่เต็มไปด้วยรอยยิ้มและความสุขเสมอนะ</p>
+          </div>
+
+          <!-- Signature Footer -->
+          <div class="mt-8 pt-4 border-t border-current/10 flex justify-end">
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-semibold">
+                ด้วยรักและคิดถึงเสมอ
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button type="button" id="btn-close-reading-to-envelope" class="px-4 py-2.5 rounded-full bg-white/90 hover:bg-white text-stone-800 text-xs sm:text-sm font-medium shadow-md transition active:scale-95">
+            พับเก็บใส่ซองอีกครั้ง
+          </button>
+          <button type="button" id="btn-write-own-from-letter" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-700 to-rose-800 hover:from-amber-800 hover:to-rose-900 text-white text-xs sm:text-sm font-medium shadow-md transition active:scale-95">
+            เขียนจดหมายตอบกลับ / สร้างฉบับใหม่
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHARE LINK MODAL (ZERO-ERROR EXPORT & DIRECT OPEN)                    -->
+  <!-- ===================================================================== -->
+<dialog id="dy-dialog" class="dy-dialog"><button id="dy-close" class="dy-btn dy-close" aria-label="ปิด">✕</button><h2 id="dy-title"></h2><div id="dy-content"></div><p id="dy-feedback" role="status"></p></dialog>
+<div id="dy-gate" class="dy-gate hidden"><section><p>DEARYOU · SPECIAL DELIVERY</p><h2>จดหมายถึงคุณ</h2><p id="dy-gate-msg" role="status">กำลังโหลดจดหมาย...</p><form id="dy-unlock-form" class="hidden"><input id="dy-unlock-pw" type="password" placeholder="รหัสผ่านจดหมาย" maxlength="128" required><button class="dy-btn dy-primary">เปิดจดหมาย</button></form><button id="dy-retry" class="dy-btn hidden">ลองใหม่</button> <button id="dy-gate-back" class="dy-btn">สร้างจดหมายของฉัน</button></section></div>
+<input id="dy-import" type="file" accept="application/json,.json" hidden>
+
+  <!-- ===================================================================== -->
+  <!-- COMPLETE APPLICATION SCRIPT                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * -----------------------------------------------------------------------
+     * 1. DESIGN PRESETS & CONFIGURATION TABLES
+     * -----------------------------------------------------------------------
+     */
+    const ENVELOPE_PRESETS = [
+      { name: 'แดงเบอร์กันดี (Burgundy)', hex: '#8B2635' },
+      { name: 'ครีมงาช้าง (Warm Ivory)', hex: '#F3EAD8' },
+      { name: 'ชมพูกลีบกุหลาบ (Dusty Rose)', hex: '#D8A7B1' },
+      { name: 'เขียวมะกอก (Sage Green)', hex: '#7A8B76' },
+      { name: 'น้ำเงินมิดไนท์ (Midnight Navy)', hex: '#1E293B' },
+      { name: 'ม่วงลาเวนเดอร์ (Soft Lavender)', hex: '#B8A9C9' },
+      { name: 'น้ำตาลคาราเมล (Kraft Caramel)', hex: '#B08968' },
+      { name: 'ดำชาร์โคล (Velvet Charcoal)', hex: '#27272A' },
+    ];
+
+    const PAPER_THEMES = [
+      { id: 'ivory', name: 'กระดาษงาช้าง', swatch: '#fdfaf3', cssClass: 'paper-ivory' },
+      { id: 'vintage', name: 'วินเทจมีเส้น', swatch: '#f5ebd6', cssClass: 'paper-vintage' },
+      { id: 'gold', name: 'ขอบทองหรูหรา', swatch: '#fffefb', cssClass: 'paper-gold' },
+      { id: 'pastel', name: 'ชมพูพาสเทล', swatch: '#fff0f3', cssClass: 'paper-pastel' },
+      { id: 'darkgold', name: 'ดำอักษรทอง', swatch: '#18181b', cssClass: 'paper-darkgold' },
+    ];
+
+    const FONT_OPTIONS = [
+      { id: 'charm', name: 'ลายมืออ่อนช้อย', family: 'Charm', cssClass: 'font-letter-charm' },
+      { id: 'prompt', name: 'ร่วมสมัยอบอุ่น', family: 'Prompt', cssClass: 'font-letter-prompt' },
+      { id: 'sarabun', name: 'คลาสสิกอ่านง่าย', family: 'Sarabun', cssClass: 'font-letter-sarabun' },
+    ];
+
+    const WAX_COLORS = [
+      { id: 'crimson', name: 'แดงครั่งคลาสสิก', main: '#991B1B', light: '#DC2626', text: '#FEE2E2' },
+      { id: 'gold', name: 'ทองแชมเปญ', main: '#B45309', light: '#F59E0B', text: '#FEF3C7' },
+      { id: 'rose', name: 'โรสโกลด์', main: '#BE185D', light: '#F472B6', text: '#FCE7F3' },
+      { id: 'emerald', name: 'เขียวมรกต', main: '#065F46', light: '#10B981', text: '#D1FAE5' },
+      { id: 'royal', name: 'น้ำเงินรอยัล', main: '#1E3A8A', light: '#3B82F6', text: '#DBEAFE' },
+    ];
+
+    const WAX_ICONS = [
+      {
+        id: 'heart',
+        name: 'หัวใจ',
+        svg: '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>',
+      },
+      {
+        id: 'star',
+        name: 'ประกายดาว',
+        svg: '<path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>',
+      },
+      {
+        id: 'flower',
+        name: 'ดอกไม้',
+        svg: '<path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02.19c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-.19c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.59-1.85-1.43-2.25.84-.4 1.43-1.25 1.43-2.25 0-1.38-1.12-2.5-2.5-2.5-.53 0-1.01.16-1.42.44l.02-.19C14.5 2.12 13.38 1 12 1S9.5 2.12 9.5 3.5l.02.19c-.4-.28-.89-.44-1.42-.44-1.38 0-2.5 1.12-2.5 2.5 0 1 .59 1.85 1.43 2.25-.84.4-1.43 1.25-1.43 2.25zM12 5.5c1.38 0 2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5S9.5 9.38 9.5 8s1.12-2.5 2.5-2.5zM3 13c0 4.97 4.03 9 9 9 0-4.97-4.03-9-9-9z"/>',
+      },
+      {
+        id: 'crown',
+        name: 'มงกุฎ',
+        svg: '<path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>',
+      },
+      {
+        id: 'feather',
+        name: 'ขนนก',
+        svg: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5l6.74-6.76zM2 22l5.5-5.5"/>',
+      },
+    ];
+
+    const ANIMATION_STYLES = [
+      {
+        id: 'classic',
+        name: '1. คลาสสิกนุ่มนวล (Classic Glide)',
+        desc: 'คลี่ฝาซองออกอย่างสง่างาม แล้วค่อยๆ เลื่อนแผ่นจดหมายขึ้นมาอ่าน',
+      },
+      {
+        id: 'dreamy',
+        name: '2. ชวนฝันเปล่งประกาย (Dreamy Aura)',
+        desc: 'ซองเปล่งแสงออร่าสีทองนวล ฝาซองเปิดช้าๆ อย่างละมุนชวนประทับใจ',
+      },
+      {
+        id: 'pop',
+        name: '3. เด้งสดใสเซอร์ไพรส์ (Playful Pop)',
+        desc: 'ซองกระเด้งตัวขึ้นอย่างมีชีวิตชีวา พร้อมปล่อยเอฟเฟกต์พุ่งกระจายทันที',
+      },
+    ];
+
+    const PARTICLE_EFFECTS = [
+      { id: 'sakura', name: 'กลีบซากุระโปรยปราย', icon: '🌸' },
+      { id: 'hearts', name: 'หัวใจลอยละมุน', icon: '💖' },
+      { id: 'gold_sparkle', name: 'ประกายดาวสีทอง', icon: '✨' },
+      { id: 'confetti', name: 'คอนเฟตติเฉลิมฉลอง', icon: '🎉' },
+      { id: 'butterflies', name: 'ผีเสื้อเรืองแสง', icon: '🦋' },
+      { id: 'fireflies', name: 'หิ่งห้อยแสงอุ่น', icon: '🕯️' },
+      { id: 'none', name: 'เรียบหรูไร้เอฟเฟกต์', icon: '🤍' },
+    ];
+
+    /**
+     * -----------------------------------------------------------------------
+     * 2. APPLICATION STATE
+     * -----------------------------------------------------------------------
+     */
+    const defaultState = {
+      recipient: 'คุณคนพิเศษ',
+      subject: 'ถึงเธอในวันที่ท้องฟ้าสดใส...',
+      body: 'สวัสดี,\n\nขอบคุณที่เข้ามาเป็นเรื่องราวดีๆ ในทุกวันของเรา จดหมายฉบับนี้ตั้งใจเลือกสีซองและบรรจงเขียนขึ้นเพื่อส่งต่อความรู้สึกดีๆ ให้กับเธอ\n\nขอให้วันนี้เป็นวันที่เต็มไปด้วยรอยยิ้มและความสุขเสมอนะ',
+      sender: 'ด้วยรักและคิดถึงเสมอ',
+      date: '27 พฤศจิกายน 2569',
+      envelopeColor: '#8B2635',
+      paperTheme: 'ivory',
+      font: 'charm',
+      waxColor: 'gold',
+      waxIcon: 'heart',
+      animationStyle: 'classic',
+      particleEffect: 'sakura',
+      soundEnabled: true,
+    };
+
+    let state = { ...defaultState };
+    let isOpenedViaSharedLink = false;
+    let isOpeningInProgress = false;
+
+    /**
+     * -----------------------------------------------------------------------
+     * 3. COLOR SCIENCE & UTILITY HELPERS
+     * -----------------------------------------------------------------------
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function hexToRgb(hex) {
+      let clean = String(hex || '#8B2635').replace('#', '').trim();
+      if (clean.length === 3) {
+        clean = clean.split('').map(c => c + c).join('');
+      }
+      const num = parseInt(clean, 16);
+      if (Number.isNaN(num)) return { r: 139, g: 38, b: 53 };
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255,
+      };
+    }
+
+    function getLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const [rs, gs, bs] = [r, g, b].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    }
+
+    function adjustBrightness(hex, percent) {
+      const { r, g, b } = hexToRgb(hex);
+      const clamp = (val) => Math.max(0, Math.min(255, Math.round(val)));
+      const factor = percent / 100;
+      const nr = factor >= 0 ? r + (255 - r) * factor : r * (1 + factor);
+      const ng = factor >= 0 ? g + (255 - g) * factor : g * (1 + factor);
+      const nb = factor >= 0 ? b + (255 - b) * factor : b * (1 + factor);
+      return `rgb(${clamp(nr)}, ${clamp(ng)}, ${clamp(nb)})`;
+    }
+
+    function getEnvelopePalette(hex) {
+      const lum = getLuminance(hex);
+      const isDark = lum < 0.36;
+      return {
+        base: hex,
+        flapTop: adjustBrightness(hex, isDark ? 10 : -7),
+        flapSide: adjustBrightness(hex, isDark ? 4 : -4),
+        flapBottom: adjustBrightness(hex, isDark ? 14 : -9),
+        pocketInterior: adjustBrightness(hex, -35),
+        borderStroke: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(41,37,36,0.14)',
+        labelBg: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.82)',
+        labelText: isDark ? '#FAF6F0' : '#292524',
+        labelSubText: isDark ? 'rgba(250,246,240,0.75)' : 'rgba(41,37,36,0.65)',
+        labelBorder: isDark ? 'rgba(255,255,255,0.22)' : 'rgba(120,113,108,0.22)',
+      };
+    }
+
+    function getPaperThemeObj() {
+      return PAPER_THEMES.find(t => t.id === state.paperTheme) || PAPER_THEMES[0];
+    }
+
+    function getFontObj() {
+      return FONT_OPTIONS.find(f => f.id === state.font) || FONT_OPTIONS[0];
+    }
+
+    function getWaxColorObj() {
+      return WAX_COLORS.find(w => w.id === state.waxColor) || WAX_COLORS[0];
+    }
+
+    function getWaxIconObj() {
+      return WAX_ICONS.find(i => i.id === state.waxIcon) || WAX_ICONS[0];
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 4. WEB AUDIO MUSIC BOX SYNTHESIZER (NO EXTERNAL SOUND URLS)
+     * -----------------------------------------------------------------------
+     */
+    const musicBox = {
+      ctx: null,
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playNote(freq, delay, duration = 1.1, volume = 0.08) {
+        if (!state.soundEnabled) return;
+        try {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+        } catch (e) {
+          // Audio playback restricted by browser policy
+        }
+      },
+      playOpeningChime() {
+        if (!state.soundEnabled) return;
+        // Gentle C Major 9th Music Box Arpeggio (C5 - E5 - G5 - B5 - D6 - G6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        notes.forEach((freq, idx) => {
+          this.playNote(freq, idx * 0.11, 1.4, 0.075);
+        });
+      },
+    };
+
+    /**
+     * -----------------------------------------------------------------------
+     * 5. FULLSCREEN PARTICLE CANVAS ENGINE (7 VISUAL OPENING EFFECTS)
+     * -----------------------------------------------------------------------
+     */
+    const particleEngine = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      animId: null,
+      init() {
+        this.canvas = document.getElementById('particle-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+      clear() {
+        this.particles = [];
+        if (this.animId) {
+          cancelAnimationFrame(this.animId);
+          this.animId = null;
+        }
+        if (this.ctx && this.canvas) {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      },
+      trigger(effectType, originX = window.innerWidth / 2, originY = window.innerHeight / 2) {
+        if (!effectType || effectType === 'none') return;
+        if (!this.canvas) this.init();
+        this.resize();
+
+        const count = effectType === 'confetti' ? 95 : 65;
+        for (let i = 0; i < count; i++) {
+          this.particles.push(this.createParticle(effectType, originX, originY));
+        }
+
+        if (!this.animId) {
+          this.loop();
+        }
+      },
+      createParticle(type, ox, oy) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 6.5;
+        const base = {
+          type,
+          x: ox + (Math.random() - 0.5) * 60,
+          y: oy + (Math.random() - 0.5) * 40,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          size: 6 + Math.random() * 9,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.12,
+          alpha: 1,
+          life: 0,
+          maxLife: 130 + Math.random() * 80,
+          phase: Math.random() * Math.PI * 2,
+        };
+
+        if (type === 'sakura') {
+          const colors = ['#FDA4AF', '#FECDD3', '#F43F5E', '#FFE4E6'];
+          base.color = colors[Math.floor(Math.random() * colors.length)];
+          base.gravity = 0.045;
+          base.drag = 0.985;
+        } else if (type === 'hearts') {
+          const colors = ['#E11D48', '#FB7185', '#F43F5E', '#EC4899'];
+          base.color = colors[Math.floor(Math.random() * colors.length)];
+          base.vy = -1.8 - Math.random() * 3.5;
+          base.gravity = -0.025;
+          base.drag = 0.99;
+        } else if (type === 'gold_sparkle') {
+          const colors = ['#F59E0B', '#FBBF24', '#FDE68A', '#D97706'];
+          base.color = colors[Math.floor(Math.random() * colors.length)];
+          base.gravity = 0.02;
+          base.drag = 0.975;
+        } else if (type === 'confetti') {
+          const colors = ['#F43F5E', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+          base.color = colors[Math.floor(Math.random() * colors.length)];
+          base.vy = -4 - Math.random() * 6;
+          base.gravity = 0.11;
+          base.drag = 0.985;
+        } else if (type === 'butterflies') {
+          const colors = ['#C084FC', '#F472B6', '#60A5FA', '#FBBF24'];
+          base.color = colors[Math.floor(Math.random() * colors.length)];
+          base.vy = -1.2 - Math.random() * 2.2;
+          base.gravity = -0.015;
+          base.drag = 0.992;
+        } else if (type === 'fireflies') {
+          base.color = '#FDE047';
+          base.vy = -0.8 - Math.random() * 1.8;
+          base.gravity = -0.01;
+          base.drag = 0.992;
+        }
+        return base;
+      },
+      drawParticle(p) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+
+        if (p.type === 'sakura') {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size);
+          ctx.bezierCurveTo(p.size, -p.size, p.size, p.size * 0.6, 0, p.size);
+          ctx.bezierCurveTo(-p.size, p.size * 0.6, -p.size, -p.size, 0, -p.size);
+          ctx.fill();
+        } else if (p.type === 'hearts') {
+          const s = p.size * 0.65;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(0, s * 0.4);
+          ctx.bezierCurveTo(-s, -s * 0.6, -s * 1.6, s * 0.4, 0, s * 1.5);
+          ctx.bezierCurveTo(s * 1.6, s * 0.4, s, -s * 0.6, 0, s * 0.4);
+          ctx.fill();
+        } else if (p.type === 'gold_sparkle') {
+          const s = p.size * (0.7 + 0.3 * Math.sin(p.life * 0.25 + p.phase));
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = '#FBBF24';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.quadraticCurveTo(0, 0, s, 0);
+          ctx.quadraticCurveTo(0, 0, 0, s);
+          ctx.quadraticCurveTo(0, 0, -s, 0);
+          ctx.quadraticCurveTo(0, 0, 0, -s);
+          ctx.fill();
+        } else if (p.type === 'confetti') {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size * 0.55, -p.size * 0.3, p.size * 1.1, p.size * 0.6);
+        } else if (p.type === 'butterflies') {
+          const flap = Math.abs(Math.sin(p.life * 0.28 + p.phase));
+          const w = p.size * (0.35 + 0.75 * flap);
+          const h = p.size * 0.85;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.ellipse(-w * 0.5, 0, w * 0.55, h, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(w * 0.5, 0, w * 0.55, h, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'fireflies') {
+          const pulse = 0.5 + 0.5 * Math.sin(p.life * 0.18 + p.phase);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = '#FACC15';
+          ctx.shadowBlur = 14 * pulse;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      },
+      loop() {
+        if (!this.ctx || !this.canvas) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.life++;
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx + Math.sin(p.life * 0.06 + p.phase) * 0.65;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+
+          if (p.life > p.maxLife * 0.7) {
+            p.alpha = 1 - (p.life - p.maxLife * 0.7) / (p.maxLife * 0.3);
+          }
+
+          if (p.life >= p.maxLife || p.alpha <= 0) {
+            this.particles.splice(i, 1);
+          } else {
+            this.drawParticle(p);
+          }
+        }
+
+        if (this.particles.length > 0) {
+          this.animId = requestAnimationFrame(() => this.loop());
+        } else {
+          this.animId = null;
+        }
+      },
+    };
+
+    /**
+     * -----------------------------------------------------------------------
+     * 6. ENVELOPE & LETTER PAPER HTML TEMPLATES
+     * -----------------------------------------------------------------------
+     */
+    function buildEnvelopeHTML(mode = 'creator') {
+      const palette = getEnvelopePalette(state.envelopeColor);
+      const waxColor = getWaxColorObj();
+      const waxIcon = getWaxIconObj();
+      const paperTheme = getPaperThemeObj();
+      const isReceiver = mode === 'receiver';
+      const wrapperId = isReceiver ? 'receiver-envelope-wrapper' : 'creator-envelope-wrapper';
+      const flapId = isReceiver ? 'receiver-top-flap' : 'creator-top-flap';
+      const sealId = isReceiver ? 'receiver-wax-seal' : 'creator-wax-seal';
+      const peekId = isReceiver ? 'receiver-letter-peek' : 'creator-letter-peek';
+
+      const floatClass = isReceiver ? 'animate-idle-float' : '';
+      const dreamyClass = isReceiver && state.animationStyle === 'dreamy' ? 'dreamy-aura' : '';
+      const slowFlapClass = state.animationStyle === 'dreamy' ? 'slow-dreamy' : '';
+
+      return `
+        <div class="envelope-stage w-full max-w-[390px] sm:max-w-[440px] mx-auto select-none">
+          <div
+            id="${wrapperId}"
+            class="envelope-3d-wrapper relative w-full aspect-[1.52/1] rounded-2xl shadow-2xl ${floatClass} ${dreamyClass}"
+            style="background-color: ${palette.pocketInterior};"
+          >
+            <!-- Inner Letter Card Peek (Rises up when flap opens) -->
+            <div
+              id="${peekId}"
+              class="inner-letter-peek absolute left-[7%] right-[7%] top-[10%] bottom-[12%] rounded-xl p-4 flex flex-col justify-between z-10 pointer-events-none ${paperTheme.cssClass}"
+              style="transform: translateY(0px);"
+            >
+              <div class="text-xs opacity-75 truncate">${escapeHtml(state.subject || 'จดหมายถึงคุณ')}</div>
+              <div class="space-y-1.5 opacity-40">
+                <div class="h-1.5 rounded-full bg-current w-5/6"></div>
+                <div class="h-1.5 rounded-full bg-current w-4/6"></div>
+                <div class="h-1.5 rounded-full bg-current w-3/4"></div>
+              </div>
+              <div class="text-[11px] text-right opacity-70 truncate">${escapeHtml(state.sender || '')}</div>
+            </div>
+
+            <!-- Envelope Front Pocket (Left, Right, and Bottom Folds via SVG) -->
+            <svg
+              class="absolute inset-0 w-full h-full z-20 rounded-2xl pointer-events-none"
+              viewBox="0 0 440 290"
+              preserveAspectRatio="none"
+            >
+              <!-- Left Flap -->
+              <polygon
+                points="0,0 220,152 0,290"
+                fill="${palette.flapSide}"
+                stroke="${palette.borderStroke}"
+                stroke-width="1"
+              />
+              <!-- Right Flap -->
+              <polygon
+                points="440,0 220,152 440,290"
+                fill="${palette.flapSide}"
+                stroke="${palette.borderStroke}"
+                stroke-width="1"
+              />
+              <!-- Bottom Flap -->
+              <polygon
+                points="0,290 220,136 440,290"
+                fill="${palette.flapBottom}"
+                stroke="${palette.borderStroke}"
+                stroke-width="1.2"
+              />
+            </svg>
+
+            <!-- Recipient Address Plate on Lower Right/Bottom -->
+            <div
+              class="absolute bottom-3.5 left-4 right-4 z-20 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl backdrop-blur-xs pointer-events-none"
+              style="background-color: ${palette.labelBg}; border: 1px solid ${palette.labelBorder};"
+            >
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider font-medium" style="color: ${palette.labelSubText};">
+                  ถึงผู้รับ (To)
+                </div>
+                <div class="text-xs sm:text-sm font-semibold truncate" style="color: ${palette.labelText};">
+                  ${escapeHtml(state.recipient || 'คุณคนพิเศษ')}
+                </div>
+              </div>
+              <div class="text-[11px] shrink-0 font-medium" style="color: ${palette.labelSubText};">
+                ${escapeHtml(state.date || '')}
+              </div>
+            </div>
+
+            <!-- Top Hinged Flap (3D RotateX on Open) -->
+            <div
+              id="${flapId}"
+              class="envelope-top-flap ${slowFlapClass} absolute inset-x-0 top-0 h-[58%] z-30 pointer-events-none"
+            >
+              <svg class="w-full h-full drop-shadow-md" viewBox="0 0 440 168" preserveAspectRatio="none">
+                <polygon
+                  points="0,0 440,0 220,165"
+                  fill="${palette.flapTop}"
+                  stroke="${palette.borderStroke}"
+                  stroke-width="1.2"
+                />
+              </svg>
+            </div>
+
+            <!-- Interactive Wax Seal Stamp in Center -->
+            <button
+              type="button"
+              id="${sealId}"
+              aria-label="เปิดผนึกตราครั่ง"
+              title="คลิกเพื่อเปิดผนึกจดหมาย"
+              class="wax-seal-btn absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full flex items-center justify-center shadow-xl focus:outline-none cursor-pointer"
+              style="
+                background: radial-gradient(circle at 32% 30%, ${waxColor.light}, ${waxColor.main} 72%);
+                box-shadow: 0 10px 24px rgba(0,0,0,0.32), inset 0 2px 4px rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.35);
+              "
+            >
+              ${isReceiver ? `<span class="seal-pulse-ring absolute inset-0 rounded-full border-2" style="border-color: ${waxColor.light};"></span>` : ''}
+              <span
+                class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center"
+                style="border-color: rgba(255,255,255,0.28); color: ${waxColor.text};"
+              >
+                <svg class="w-6 h-6 sm:w-7 sm:h-7 drop-shadow-xs" fill="currentColor" viewBox="0 0 24 24">
+                  ${waxIcon.svg}
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildLetterPaperHTML() {
+      const paperTheme = getPaperThemeObj();
+      const fontObj = getFontObj();
+      const waxColor = getWaxColorObj();
+      const waxIcon = getWaxIconObj();
+
+      const formattedBody = escapeHtml(state.body || '')
+        .split('\n')
+        .map(line => (line.trim() === '' ? '<br />' : `<p class="mb-3">${line}</p>`))
+        .join('');
+
+      return `
+        <article class="relative rounded-2xl p-6 sm:p-10 md:p-12 transition-all ${paperTheme.cssClass} ${fontObj.cssClass}">
+          <!-- Decorative Mini Wax Stamp Top Right -->
+          <div class="flex items-start justify-between gap-4 mb-6 pb-4 border-b border-current/15">
+            <div>
+              <div class="text-xs opacity-65 font-sans">
+                ถึง ${escapeHtml(state.recipient || 'คุณคนพิเศษ')}
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold mt-1">
+                ${escapeHtml(state.subject || 'จดหมายฉบับพิเศษ')}
+              </h3>
+            </div>
+            <div class="flex flex-col items-end shrink-0 gap-1.5">
+              <div
+                class="w-9 h-9 rounded-full flex items-center justify-center shadow-sm"
+                style="background: radial-gradient(circle at 30% 30%, ${waxColor.light}, ${waxColor.main}); color: ${waxColor.text};"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">${waxIcon.svg}</svg>
+              </div>
+              <span class="text-xs opacity-70 font-sans">${escapeHtml(state.date || '')}</span>
+            </div>
+          </div>
+
+          <!-- Letter Body Content -->
+          <div class="text-base sm:text-lg whitespace-pre-line break-words min-h-[180px]" style="font-size:${dyExtra.fontSize}px;text-align:${dyExtra.align};font-weight:${dyExtra.bold?700:400}">
+            ${formattedBody}
+          </div>
+
+          ${dyExtraHTML()}
+          <!-- Signature Footer -->
+          <div class="mt-8 pt-4 border-t border-current/10 flex justify-end">
+            <div class="text-right">
+              <div class="text-base sm:text-lg font-semibold">
+                ${escapeHtml(state.sender || '')}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 7. 3D ENVELOPE OPENING CHOREOGRAPHY (RECEIVER MODE)
+     * -----------------------------------------------------------------------
+     */
+    function triggerEnvelopeOpening() {
+      if (isOpeningInProgress) return;
+      isOpeningInProgress = true;
+
+      const wrapper = document.getElementById('receiver-envelope-wrapper');
+      const flap = document.getElementById('receiver-top-flap');
+      const seal = document.getElementById('receiver-wax-seal');
+      const peek = document.getElementById('receiver-letter-peek');
+      const promptBadge = document.getElementById('receiver-prompt-badge');
+      const readingOverlay = document.getElementById('receiver-reading-overlay');
+
+      if (!wrapper || !flap || !seal) {
+        isOpeningInProgress = false;
+        return;
+      }
+
+      // 1. Play synthesized music box chime
+      musicBox.playOpeningChime();
+
+      // 2. Break wax seal & hide prompt badge
+      wrapper.classList.remove('animate-idle-float');
+      seal.classList.add('broken');
+      if (promptBadge) promptBadge.style.opacity = '0';
+
+      // Style-specific envelope movement
+      if (state.animationStyle === 'pop') {
+        wrapper.classList.add('animate-pop-bounce');
+      }
+
+      // Trigger particle burst from the wax seal center
+      const sealRect = seal.getBoundingClientRect();
+      const burstX = sealRect.left + sealRect.width / 2 || window.innerWidth / 2;
+      const burstY = sealRect.top + sealRect.height / 2 || window.innerHeight / 2;
+
+      const flapDelay = state.animationStyle === 'dreamy' ? 320 : 180;
+      const peekDelay = state.animationStyle === 'dreamy' ? 950 : 620;
+      const revealDelay = state.animationStyle === 'dreamy' ? 1850 : 1380;
+
+      // 3. Open Top Flap in 3D
+      setTimeout(() => {
+        flap.classList.add('open');
+        flap.style.zIndex = '5';
+        particleEngine.trigger(state.particleEffect, burstX, burstY);
+      }, flapDelay);
+
+      // 4. Slide Letter Card Upward out of Pocket
+      setTimeout(() => {
+        if (peek) {
+          peek.style.zIndex = '25';
+          peek.style.transform = 'translateY(-68px) scale(1.03)';
+        }
+      }, peekDelay);
+
+      // 5. Reveal Full Reading Sheet Overlay
+      setTimeout(() => {
+        if (readingOverlay) {
+          readingOverlay.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            readingOverlay.classList.remove('opacity-0', 'translate-y-6');
+          });
+        }
+        isOpeningInProgress = false;
+      }, revealDelay);
+    }
+
+    function resetReceiverEnvelope() {
+      isOpeningInProgress = false;
+      particleEngine.clear();
+      const readingOverlay = document.getElementById('receiver-reading-overlay');
+      if (readingOverlay) {
+        readingOverlay.classList.add('hidden', 'opacity-0', 'translate-y-6');
+      }
+      renderReceiverStage();
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 8. ZERO-ERROR URL ENCODING / DECODING & STANDALONE EXPORT (#letter=...)
+     * -----------------------------------------------------------------------
+     */
+    function buildCompactPayload() { return {r:state.recipient,s:state.subject,b:state.body,f:state.sender,d:state.date,ec:state.envelopeColor,pt:state.paperTheme,fn:state.font,wc:state.waxColor,wi:state.waxIcon,an:state.animationStyle,pe:state.particleEffect,sn:state.soundEnabled?1:0,extra:dyExtra}; }
+
+    function encodeUtf8ToUrlSafeBase64(jsonString) {
+      let binary = '';
+      if (typeof TextEncoder !== 'undefined') {
+        const utf8Bytes = new TextEncoder().encode(jsonString);
+        for (let i = 0; i < utf8Bytes.length; i++) {
+          binary += String.fromCharCode(utf8Bytes[i]);
+        }
+      } else {
+        binary = unescape(encodeURIComponent(jsonString));
+      }
+      return btoa(binary)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    function decodeUrlSafeBase64ToUtf8(rawToken) {
+      let cleaned = String(rawToken || '').trim();
+      try {
+        if (cleaned.includes('%')) {
+          cleaned = decodeURIComponent(cleaned);
+        }
+      } catch (e) {
+        // Keep raw if partially encoded
+      }
+
+      const tokenMatch = cleaned.match(/^[A-Za-z0-9\-_+/=]+/);
+      if (!tokenMatch) return null;
+
+      let base64 = tokenMatch[0].replace(/-/g, '+').replace(/_/g, '/');
+      const remainder = base64.length % 4;
+      if (remainder === 1) return null;
+      if (remainder > 0) {
+        base64 += '='.repeat(4 - remainder);
+      }
+
+      const binary = atob(base64);
+      if (typeof TextDecoder !== 'undefined') {
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+      return decodeURIComponent(escape(binary));
+    }
+
+    function getSafeBasePageUrl() {
+      try {
+        const loc = window.location;
+        if (loc.protocol === 'http:' || loc.protocol === 'https:') {
+          return `${loc.origin}${loc.pathname}`;
+        }
+        return loc.href.split('#')[0].split('?')[0];
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function encodeStateToUrl() {
+      try {
+        const compact = buildCompactPayload();
+        const json = JSON.stringify(compact);
+        const encoded = encodeUtf8ToUrlSafeBase64(json);
+
+        try {
+          window.history.replaceState(null, '', `#letter=${encoded}`);
+        } catch (historyErr) {
+          // Ignore in restricted sandbox iframes
+        }
+
+        const baseUrl = getSafeBasePageUrl();
+        return baseUrl ? `${baseUrl}#letter=${encoded}` : `#letter=${encoded}`;
+      } catch (err) {
+        return window.location.href;
+      }
+    }
+
+    function applyParsedPayloadToState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      state = {
+        recipient: typeof parsed.r === 'string' ? parsed.r : defaultState.recipient,
+        subject: typeof parsed.s === 'string' ? parsed.s : defaultState.subject,
+        body: typeof parsed.b === 'string' ? parsed.b : defaultState.body,
+        sender: typeof parsed.f === 'string' ? parsed.f : defaultState.sender,
+        date: typeof parsed.d === 'string' ? parsed.d : defaultState.date,
+        envelopeColor: /^#[0-9A-Fa-f]{6}$/.test(parsed.ec || '') ? parsed.ec : defaultState.envelopeColor,
+        paperTheme: PAPER_THEMES.some(t => t.id === parsed.pt) ? parsed.pt : defaultState.paperTheme,
+        font: FONT_OPTIONS.some(f => f.id === parsed.fn) ? parsed.fn : defaultState.font,
+        waxColor: WAX_COLORS.some(w => w.id === parsed.wc) ? parsed.wc : defaultState.waxColor,
+        waxIcon: WAX_ICONS.some(i => i.id === parsed.wi) ? parsed.wi : defaultState.waxIcon,
+        animationStyle: ANIMATION_STYLES.some(a => a.id === parsed.an) ? parsed.an : defaultState.animationStyle,
+        particleEffect: PARTICLE_EFFECTS.some(p => p.id === parsed.pe) ? parsed.pe : defaultState.particleEffect,
+        soundEnabled: parsed.sn !== undefined ? Boolean(parsed.sn) : defaultState.soundEnabled,
+      };
+      dyExtra = dySanitize(parsed.extra);
+      return true;
+    }
+
+    function decodeStateFromHash() {
+      try {
+        if (window.EMBEDDED_LETTER_DATA && typeof window.EMBEDDED_LETTER_DATA === 'object') {
+          return applyParsedPayloadToState(window.EMBEDDED_LETTER_DATA);
+        }
+
+        const fullHref = window.location.href || '';
+        const hashStr = window.location.hash || '';
+        const searchStr = window.location.search || '';
+
+        let rawToken = null;
+        const hashMatch = hashStr.match(/(?:#|&|\?)letter=([^&#?\s]+)/i);
+        const searchMatch = searchStr.match(/(?:\?|&)letter=([^&#?\s]+)/i);
+        const hrefEncodedMatch = fullHref.match(/(?:#|%23|\?|&)letter(?:=|%3D)([^&#?\s%]+(?:%[0-9A-Fa-f]{2}[^&#?\s%]*)*)/i);
+
+        if (hashMatch && hashMatch[1]) {
+          rawToken = hashMatch[1];
+        } else if (searchMatch && searchMatch[1]) {
+          rawToken = searchMatch[1];
+        } else if (hrefEncodedMatch && hrefEncodedMatch[1]) {
+          rawToken = hrefEncodedMatch[1];
+        }
+
+        if (!rawToken) return false;
+
+        const json = decodeUrlSafeBase64ToUtf8(rawToken);
+        if (!json) return false;
+
+        const parsed = JSON.parse(json);
+        return applyParsedPayloadToState(parsed);
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function exportStandaloneHtmlFile() {
+      const lockInputs=['dy-share-pw','dy-unlock','dy-expire'].some(id=>dy$(id)?.value);
+      if ((dyProtected||dyShare.unlock_at||dyShare.expires_at||lockInputs) && !confirm('ไฟล์ HTML ไม่มีการล็อกเวลา รหัสผ่าน หรือวันหมดอายุ ผู้ที่ได้รับไฟล์สามารถอ่านได้ทันที ต้องการส่งออกหรือไม่?')) return;
+      try {
+        const safe=JSON.stringify(buildCompactPayload()).replace(/</g,'\\u003c');
+        const doc=dyPristine.replace('</head>',()=>'<script id="dy-embedded-letter">window.EMBEDDED_LETTER_DATA='+safe+';window.DY_EXPORT=true;<\/script></head>');
+        const recipient=(state.recipient||'จดหมาย').replace(/[^\p{L}\p{M}\p{N}_-]+/gu,'_').slice(0,40)||'จดหมาย';
+        dyDownload(doc,'จดหมายถึง_'+recipient+'.html','text/html;charset=utf-8');
+        showToast('สร้างไฟล์จดหมายแล้ว · ส่งไฟล์ .html ให้ผู้รับ');
+      } catch(e) {showToast('ส่งออกไม่สำเร็จ: '+e.message);}
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 9. TOAST NOTIFICATION & MULTI-FALLBACK CLIPBOARD HELPER
+     * -----------------------------------------------------------------------
+     */
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-full bg-stone-900/95 text-white text-xs sm:text-sm font-medium shadow-lg backdrop-blur flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function copyTextToClipboard(inputEl) {
+      if (!inputEl) return;
+      const textToCopy = inputEl.value;
+      inputEl.focus();
+      inputEl.select();
+      inputEl.setSelectionRange(0, 99999);
+
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy).catch(() => {});
+      }
+
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+
+      if (!copied) {
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = textToCopy;
+          tempArea.setAttribute('readonly', '');
+          tempArea.style.position = 'fixed';
+          tempArea.style.opacity = '0';
+          tempArea.style.left = '-9999px';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          tempArea.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          document.body.removeChild(tempArea);
+          inputEl.focus();
+          inputEl.select();
+        } catch (err) {
+          // Input remains selected for native copy
+        }
+      }
+
+      showToast('คัดลอกลิงก์ส่งจดหมายเรียบร้อยแล้ว!');
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 10. UI RENDERING & EVENT WIRING
+     * -----------------------------------------------------------------------
+     */
+    function renderControlPanels() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+
+      setVal('input-recipient', state.recipient);
+      setVal('input-date', state.date);
+      setVal('input-subject', state.subject);
+      setVal('input-body', state.body);
+      setVal('input-sender', state.sender);
+
+      const toggleSound = document.getElementById('toggle-sound');
+      if (toggleSound) toggleSound.checked = state.soundEnabled;
+
+      // 1. Envelope Color Presets + Custom Color Picker
+      const colorContainer = document.getElementById('envelope-color-presets');
+      const colorHexLabel = document.getElementById('envelope-color-hex');
+      if (colorHexLabel) colorHexLabel.textContent = state.envelopeColor.toUpperCase();
+
+      if (colorContainer) {
+        colorContainer.innerHTML = ENVELOPE_PRESETS.map((preset) => {
+          const isSelected = state.envelopeColor.toUpperCase() === preset.hex.toUpperCase();
+          return `
+            <button
+              type="button"
+              data-color="${preset.hex}"
+              title="${preset.name}"
+              class="w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none ${isSelected ? 'ring-2 ring-offset-2 ring-amber-700 scale-110' : 'border border-stone-300'}"
+              style="background-color: ${preset.hex};"
+            ></button>
+          `;
+        }).join('') + `
+          <label
+            title="เลือกสีซองอิสระ (Custom Color)"
+            class="relative w-8 h-8 rounded-full border border-dashed border-stone-400 flex items-center justify-center cursor-pointer hover:scale-110 transition overflow-hidden bg-gradient-to-tr from-rose-300 via-amber-200 to-sky-300"
+          >
+            <input type="color" id="custom-envelope-color" value="${state.envelopeColor}" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
+            <span class="text-xs font-bold text-stone-800 pointer-events-none">+</span>
+          </label>
+        `;
+
+        colorContainer.querySelectorAll('button[data-color]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.envelopeColor = btn.dataset.color;
+            renderAll();
+          });
+        });
+
+        const customPicker = document.getElementById('custom-envelope-color');
+        if (customPicker) {
+          customPicker.addEventListener('input', (e) => {
+            state.envelopeColor = e.target.value;
+            if (colorHexLabel) colorHexLabel.textContent = state.envelopeColor.toUpperCase();
+            renderLivePreviews();
+          });
+          customPicker.addEventListener('change', () => renderControlPanels());
+        }
+      }
+
+      // 2. Paper Theme Options
+      const paperContainer = document.getElementById('paper-theme-options');
+      if (paperContainer) {
+        paperContainer.innerHTML = PAPER_THEMES.map((theme) => {
+          const active = state.paperTheme === theme.id;
+          return `
+            <button
+              type="button"
+              data-paper="${theme.id}"
+              class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${active ? 'border-amber-700 bg-amber-50/70 ring-1 ring-amber-700' : 'border-stone-200 hover:border-stone-300 bg-white'}"
+            >
+              <span class="w-5 h-5 rounded-full border border-stone-300 shrink-0" style="background-color: ${theme.swatch};"></span>
+              <span class="text-xs font-medium text-stone-800 truncate">${theme.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        paperContainer.querySelectorAll('button[data-paper]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.paperTheme = btn.dataset.paper;
+            renderAll();
+          });
+        });
+      }
+
+      // 3. Font Options
+      const fontContainer = document.getElementById('font-options');
+      if (fontContainer) {
+        fontContainer.innerHTML = FONT_OPTIONS.map((f) => {
+          const active = state.font === f.id;
+          return `
+            <button
+              type="button"
+              data-font="${f.id}"
+              class="p-2.5 rounded-xl border text-center transition ${active ? 'border-amber-700 bg-amber-50/70 ring-1 ring-amber-700' : 'border-stone-200 hover:border-stone-300 bg-white'}"
+            >
+              <div class="text-base font-medium text-stone-800" style="font-family: '${f.family}', sans-serif;">กข Abc</div>
+              <div class="text-[11px] text-stone-500 mt-0.5 truncate">${f.name}</div>
+            </button>
+          `;
+        }).join('');
+
+        fontContainer.querySelectorAll('button[data-font]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.font = btn.dataset.font;
+            renderAll();
+          });
+        });
+      }
+
+      // 4. Wax Colors
+      const waxColorContainer = document.getElementById('wax-color-options');
+      if (waxColorContainer) {
+        waxColorContainer.innerHTML = WAX_COLORS.map((w) => {
+          const active = state.waxColor === w.id;
+          return `
+            <button
+              type="button"
+              data-wax-color="${w.id}"
+              title="${w.name}"
+              class="w-7 h-7 rounded-full transition-transform hover:scale-110 ${active ? 'ring-2 ring-offset-2 ring-stone-800 scale-110' : ''}"
+              style="background: radial-gradient(circle at 30% 30%, ${w.light}, ${w.main});"
+            ></button>
+          `;
+        }).join('');
+
+        waxColorContainer.querySelectorAll('button[data-wax-color]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.waxColor = btn.dataset.waxColor;
+            renderAll();
+          });
+        });
+      }
+
+      // 5. Wax Icons
+      const waxIconContainer = document.getElementById('wax-icon-options');
+      if (waxIconContainer) {
+        waxIconContainer.innerHTML = WAX_ICONS.map((icon) => {
+          const active = state.waxIcon === icon.id;
+          return `
+            <button
+              type="button"
+              data-wax-icon="${icon.id}"
+              title="${icon.name}"
+              class="w-8 h-8 rounded-lg border flex items-center justify-center transition ${active ? 'border-amber-700 bg-amber-100/80 text-amber-900' : 'border-stone-200 text-stone-600 hover:bg-stone-100'}"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">${icon.svg}</svg>
+            </button>
+          `;
+        }).join('');
+
+        waxIconContainer.querySelectorAll('button[data-wax-icon]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.waxIcon = btn.dataset.waxIcon;
+            renderAll();
+          });
+        });
+      }
+
+      // 6. Opening Animation Styles
+      const animContainer = document.getElementById('animation-style-options');
+      if (animContainer) {
+        animContainer.innerHTML = ANIMATION_STYLES.map((anim) => {
+          const active = state.animationStyle === anim.id;
+          return `
+            <button
+              type="button"
+              data-anim="${anim.id}"
+              class="w-full p-3 rounded-xl border text-left transition ${active ? 'border-amber-700 bg-amber-50/70 ring-1 ring-amber-700' : 'border-stone-200 hover:border-stone-300 bg-white'}"
+            >
+              <div class="text-xs font-semibold text-stone-800">${anim.name}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${anim.desc}</div>
+            </button>
+          `;
+        }).join('');
+
+        animContainer.querySelectorAll('button[data-anim]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.animationStyle = btn.dataset.anim;
+            renderControlPanels();
+          });
+        });
+      }
+
+      // 7. Particle Effects
+      const effectContainer = document.getElementById('particle-effect-options');
+      if (effectContainer) {
+        effectContainer.innerHTML = PARTICLE_EFFECTS.map((ef) => {
+          const active = state.particleEffect === ef.id;
+          return `
+            <button
+              type="button"
+              data-effect="${ef.id}"
+              class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition ${active ? 'border-amber-700 bg-amber-50/70 ring-1 ring-amber-700' : 'border-stone-200 hover:border-stone-300 bg-white'}"
+            >
+              <span class="text-base">${ef.icon}</span>
+              <span class="text-xs font-medium text-stone-800 truncate">${ef.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        effectContainer.querySelectorAll('button[data-effect]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.particleEffect = btn.dataset.effect;
+            renderControlPanels();
+          });
+        });
+      }
+    }
+
+    function renderLivePreviews() {
+      const creatorEnvMount = document.getElementById('creator-envelope-mount');
+      const creatorPaperMount = document.getElementById('creator-paper-mount');
+
+      if (creatorEnvMount) {
+        creatorEnvMount.innerHTML = buildEnvelopeHTML('creator');
+        const seal = document.getElementById('creator-wax-seal');
+        if (seal) {
+          seal.addEventListener('click', () => enterReceiverMode(false));
+        }
+      }
+
+      if (creatorPaperMount) {
+        creatorPaperMount.innerHTML = buildLetterPaperHTML();
+      }
+    }
+
+    function renderReceiverStage() {
+      const envMount = document.getElementById('receiver-envelope-mount');
+      const paperMount = document.getElementById('receiver-paper-mount');
+      const promptBadge = document.getElementById('receiver-prompt-badge');
+
+      if (envMount) {
+        envMount.innerHTML = buildEnvelopeHTML('receiver');
+        const sealBtn = document.getElementById('receiver-wax-seal');
+        if (sealBtn) {
+          sealBtn.addEventListener('click', triggerEnvelopeOpening);
+        }
+      }
+
+      if (paperMount) {
+        paperMount.innerHTML = buildLetterPaperHTML();
+      }
+
+      if (promptBadge) {
+        promptBadge.style.opacity = '1';
+      }
+
+      updateReceiverSoundIcon();
+    }
+
+    function updateReceiverSoundIcon() {
+      const btn = document.getElementById('btn-receiver-sound-toggle');
+      if (!btn) return;
+      btn.innerHTML = state.soundEnabled
+        ? `<svg class="w-4 h-4 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>`
+        : `<svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" /></svg>`;
+    }
+
+    function renderAll() {
+      renderControlPanels();
+      renderLivePreviews();
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 11. MODE SWITCHING (CREATOR <-> RECEIVER)
+     * -----------------------------------------------------------------------
+     */
+    function enterReceiverMode(fromSharedLink = false) {
+      isOpenedViaSharedLink = fromSharedLink;
+      const header = document.getElementById('creator-header');
+      const studio = document.getElementById('creator-studio');
+      const receiver = document.getElementById('receiver-mode');
+      const backLabel = document.getElementById('receiver-back-label');
+
+      if (header) header.classList.add('hidden');
+      if (studio) studio.classList.add('hidden');
+      if (receiver) receiver.classList.remove('hidden');
+      if (backLabel) {
+        backLabel.textContent = fromSharedLink ? 'เขียนจดหมายของคุณเอง' : 'กลับไปแก้ไข';
+      }
+
+      resetReceiverEnvelope();
+    }
+
+    function exitReceiverModeToCreator() {
+      particleEngine.clear();
+      const header = document.getElementById('creator-header');
+      const studio = document.getElementById('creator-studio');
+      const receiver = document.getElementById('receiver-mode');
+
+      if (receiver) receiver.classList.add('hidden');
+      if (header) header.classList.remove('hidden');
+      if (studio) studio.classList.remove('hidden');
+
+      if (isOpenedViaSharedLink) {
+        try {
+          window.history.replaceState(null, '', window.location.pathname);
+        } catch (e) {
+          // Ignore in restricted sandbox iframes
+        }
+        window.EMBEDDED_LETTER_DATA = null;
+        window.DY_EXPORT = false;
+        isOpenedViaSharedLink = false;
+        state={...defaultState, recipient:'',subject:'',body:'',sender:''};dyExtra=dySanitize();dyCurrent=null;dyProtected=false;dyResetShare();dySyncExtra();
+      }
+      renderAll();
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 12. INITIALIZATION & DEFENSIVE EVENT LISTENERS
+     * -----------------------------------------------------------------------
+     */
+    function on(id, event, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(event, handler);
+      return el;
+    }
+
+    function bootApplication() {
+      particleEngine.init();
+      const hasSharedLetter = decodeStateFromHash();
+
+      // Bind text input listeners
+      const inputBindings = [
+        ['input-recipient', 'recipient'],
+        ['input-date', 'date'],
+        ['input-subject', 'subject'],
+        ['input-body', 'body'],
+        ['input-sender', 'sender'],
+      ];
+
+      inputBindings.forEach(([elId, key]) => {
+        on(elId, 'input', (e) => {
+          state[key] = e.target.value;
+          renderLivePreviews();
+        });
+      });
+
+      // Fill Today's Date in Thai
+      on('btn-fill-today', 'click', () => {
+        const now = new Date();
+        const thaiMonths = [
+          'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+          'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+        ];
+        const formatted = `${now.getDate()} ${thaiMonths[now.getMonth()]} ${now.getFullYear() + 543}`;
+        state.date = formatted;
+        const dateEl = document.getElementById('input-date');
+        if (dateEl) dateEl.value = formatted;
+        renderLivePreviews();
+      });
+
+      // Sound Toggle in Creator Mode
+      on('toggle-sound', 'change', (e) => {
+        state.soundEnabled = e.target.checked;
+        if (state.soundEnabled) musicBox.playOpeningChime();
+      });
+
+      // Test Particle Effect Button
+      on('btn-test-effect', 'click', (e) => {
+        if (state.particleEffect === 'none') {
+          showToast('กรุณาเลือกเอฟเฟกต์พิเศษก่อนกดทดสอบครับ');
+          return;
+        }
+        const rect = e.currentTarget.getBoundingClientRect();
+        particleEngine.trigger(state.particleEffect, window.innerWidth * 0.65, rect.top + 80);
+      });
+
+      // Preview Tab Switcher (Envelope vs Paper)
+      const tabEnv = document.getElementById('preview-tab-envelope');
+      const tabPaper = document.getElementById('preview-tab-paper');
+      const boxEnv = document.getElementById('live-envelope-container');
+      const boxPaper = document.getElementById('live-paper-container');
+
+      if (tabEnv && tabPaper && boxEnv && boxPaper) {
+        tabEnv.addEventListener('click', () => {
+          tabEnv.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-white transition';
+          tabPaper.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition';
+          boxEnv.classList.remove('hidden');
+          boxPaper.classList.add('hidden');
+        });
+
+        tabPaper.addEventListener('click', () => {
+          tabPaper.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-white transition';
+          tabEnv.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition';
+          boxPaper.classList.remove('hidden');
+          boxEnv.classList.add('hidden');
+        });
+      }
+
+      // Enter Receiver Mode Buttons
+      on('btn-enter-receiver', 'click', () => enterReceiverMode(false));
+      on('btn-bottom-test-open', 'click', () => enterReceiverMode(false));
+
+      // Receiver Mode Controls
+      on('btn-receiver-back', 'click', exitReceiverModeToCreator);
+      on('btn-write-own-from-letter', 'click', exitReceiverModeToCreator);
+      on('btn-replay-opening', 'click', resetReceiverEnvelope);
+      on('btn-close-reading-to-envelope', 'click', resetReceiverEnvelope);
+
+      on('btn-receiver-sound-toggle', 'click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateReceiverSoundIcon();
+        showToast(state.soundEnabled ? 'เปิดเสียงกล่องดนตรีแล้ว' : 'ปิดเสียงกล่องดนตรีแล้ว');
+      });
+
+      window.addEventListener('hashchange', () => {
+        if (decodeStateFromHash()) {
+          enterReceiverMode(true);
+        }
+      });
+
+      // Initial Render
+      dyBoot(hasSharedLetter);
+      renderAll();
+      if (hasSharedLetter) {
+        enterReceiverMode(true);
+      }
+    }
+
+    // DearYou extension — independent versioned project format and API adapter.
+    const dy$=id=>document.getElementById(id);
+    const dyPristine=(()=>{const root=document.documentElement.cloneNode(true);root.querySelector('#dy-embedded-letter')?.remove();return '<!DOCTYPE html>\n'+root.outerHTML;})();
+    const dyKey='dearyou.v2.draft',dyLibraryKey='dearyou.v2.library';
+    let dyExtra=dySanitize(),dyCurrent=null,dyProtected=false,dyAccount=null,dyServer=false,dyTimer,dyLast='',dyShare={};
+    function dySanitize(e){e=e&&typeof e==='object'?e:{};const t=(v,n)=>typeof v==='string'?v.slice(0,n):'';const media=(v,kind,max)=>typeof v==='string'&&v.length<=max&&new RegExp('^data:'+kind+';base64,[A-Za-z0-9+/=]+$').test(v)?v:'';return {mode:['letter','journey','gift','jar','openwhen'].includes(e.mode)?e.mode:'letter',photos:Array.isArray(e.photos)?e.photos.slice(0,5).map(p=>({src:media(p?.src,'image/(jpeg|png|webp|gif)',1200000),caption:t(p?.caption,500)})).filter(p=>p.src):[],audio:media(e.audio,'audio/(mpeg|mp3|wav|x-wav|ogg|webm|mp4|aac)',2000000),cards:Array.isArray(e.cards)?e.cards.slice(0,20).map(c=>({title:t(c?.title,100),body:t(c?.body,1500)})):[],fontSize:Math.min(30,Math.max(14,Number(e.fontSize)||18)),align:['left','center','right'].includes(e.align)?e.align:'left',bold:e.bold===true};}
+    function dyExtraHTML(){const e=dyExtra;let h='';if(e.mode==='gift')h+='<details><summary class="dy-gift">🎁 เปิดกล่องของขวัญ</summary><p>ความทรงจำและข้อความด้านล่างนี้คือของขวัญสำหรับคุณ</p>'+dyCardsHTML(e.cards)+'</details>';else if(e.mode==='jar'&&e.cards.length)h+='<div class="dy-jar"><p>ขวดโหลข้อความ · '+e.cards.length+' ข้อความ</p><button type="button" class="dy-btn" onclick="dyDrawJar(this)">สุ่มหยิบข้อความ</button><p class="dy-message" aria-live="polite"></p></div>';else if(e.cards.length)h+=dyCardsHTML(e.cards);if(e.photos.length)h+='<div>'+e.photos.map(p=>`<figure><img loading="lazy" src="${p.src}" alt="${escapeHtml(p.caption||'ภาพความทรงจำ')}"><figcaption>${escapeHtml(p.caption)}</figcaption></figure>`).join('')+'</div>';if(e.audio)h+=`<p>เสียงจากผู้ส่ง</p><audio controls preload="metadata" src="${e.audio}"></audio>`;return h?'<section class="dy-extra">'+h+'</section>':'';}
+    function dyCardsHTML(cards){return cards.map(c=>`<details><summary>${escapeHtml(c.title||'ข้อความพิเศษ')}</summary><p class="dy-message">${escapeHtml(c.body)}</p></details>`).join('');}
+    function dyDrawJar(btn){let available=btn._remaining;if(!available||!available.length)available=dyExtra.cards.map((_,i)=>i);const pos=Math.floor(Math.random()*available.length),c=dyExtra.cards[available.splice(pos,1)[0]];btn._remaining=available;btn.nextElementSibling.textContent=(c.title?c.title+'\n':'')+c.body;}
+    function dyDownload(data,name,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
+    function dyRead(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback;}catch{return fallback;}}
+    function dyWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}
+    function dyStatus(msg){dy$('dy-status').textContent=msg;}
+    function dyFeedback(msg,ok=false){const el=dy$('dy-feedback');el.textContent=msg;el.className=ok?'dy-good':'dy-error';}
+    function dyDialog(title,html){dy$('dy-title').textContent=title;dy$('dy-content').innerHTML=html;dyFeedback('');if(!dy$('dy-dialog').open)dy$('dy-dialog').showModal();}
+    function dyBind(id,fn){dy$(id).onclick=async()=>{try{await fn();}catch(e){dyFeedback(e.message||'เกิดข้อผิดพลาด');}};}
+    async function dyAPI(path,method='GET',data){
+      if(!['http:','https:'].includes(location.protocol))throw Error('ไฟล์ HTML ยังไม่ได้เปิดผ่านเซิร์ฟเวอร์');
+      let r;try{r=await fetch('/api/v1'+path,{method,credentials:'same-origin',cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json'},body:method==='GET'?undefined:JSON.stringify(data||{}),signal:AbortSignal.timeout(12000)});}catch{throw Error('เชื่อมต่อ Backend ไม่ได้ — ตรวจว่าเซิร์ฟเวอร์กำลังทำงาน');}
+      let j;try{j=await r.json();}catch{throw Error('ไม่พบ Backend DearYou ที่ URL นี้');}if(!r.ok){let e=Error(j.error||'ระบบขัดข้อง');e.status=r.status;e.info=j;throw e;}return j;
+    }
+    function dyLocalAddress(u){return u.hostname==='localhost'||u.hostname.endsWith('.localhost')||u.hostname==='[::1]'||u.hostname==='[::]'||/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|169\.254\.|0\.)/.test(u.hostname);}
+    async function dyRefreshConnection(){dyServer=false;dyAccount=null;if(!['http:','https:'].includes(location.protocol)||window.DY_EXPORT)return false;try{const h=await dyAPI('/health');if(h.ok!==true)throw Error('Invalid health response');const j=await dyAPI('/me');dyServer=true;dyAccount=j.username||null;dyStatus(dyAccount?'บัญชี '+dyAccount:'Backend พร้อม · ยังไม่ได้เข้าสู่ระบบ');return true;}catch{dyStatus('โหมดในเครื่อง · ไม่พบ Backend');return false;}}
+    function dyResetShare(){dyShare={unlock_at:0,expires_at:0,published:false,share_token:null};dyProtected=false;}
+    function dySyncExtra(){renderLivePreviews();}
+    function dySnapshot(){return buildCompactPayload();}
+    function dyLoad(data){applyParsedPayloadToState(data);renderAll();dySyncExtra();}
+    function dyCanDraft(){return !window.DY_EXPORT&&!isOpenedViaSharedLink&&!new URLSearchParams(location.search).has('share');}
+    function dyDraftTick(){if(!dyCanDraft())return;const current=JSON.stringify(dySnapshot());if(current===dyLast)return;dyLast=current;if(dyAccount){dyStatus('บัญชี '+dyAccount+' · ยังไม่ได้บันทึกการแก้ไข');return;}dyStatus(dyWrite(dyKey,dySnapshot())?'บันทึกร่างในเครื่องแล้ว':'พื้นที่จัดเก็บเต็ม — ส่งออก JSON เพื่อสำรอง');}
+    function dyNew(){if(!confirm('เริ่มจดหมายใหม่? การแก้ไขที่ยังไม่ได้บันทึกอาจหายไป'))return;dyCurrent=null;dyResetShare();dyLoad({r:'',s:'',b:'',f:'',d:new Date().toLocaleDateString('th-TH')});dyStatus('จดหมายใหม่');}
+    async function dySave(publish=false,settings={}){if(!dyCanDraft())throw Error('กลับไปยังสตูดิโอก่อน');const data=dySnapshot();if(dyAccount&&dyServer){const oldId=dyCurrent&&!dyCurrent.startsWith('local-')?dyCurrent:null;const j=await dyAPI('/letters','POST',{id:oldId,data,published:publish||!!dyShare.published,keep_password:dyProtected,unlock_at:dyShare.unlock_at||0,expires_at:dyShare.expires_at||0,...settings});dyCurrent=j.id;dyProtected=j.protected;dyShare={...dyShare,...j,unlock_at:settings.unlock_at??dyShare.unlock_at,expires_at:settings.expires_at??dyShare.expires_at};dyLast=JSON.stringify(data);dyStatus('บันทึกฐานข้อมูลแล้ว · '+dyAccount);return j;}if(publish)throw Error('ต้องเปิดผ่าน Backend และเข้าสู่ระบบเพื่อแชร์ออนไลน์');let list=dyRead(dyLibraryKey,[]);if(!Array.isArray(list))list=[];const id=dyCurrent&&dyCurrent.startsWith('local-')?dyCurrent:'local-'+Date.now()+'-'+Math.random().toString(36).slice(2);list=[{id,data,updated:Date.now()/1000},...list.filter(x=>x.id!==id)];if(!dyWrite(dyLibraryKey,list))throw Error('พื้นที่ในเครื่องไม่พอ กรุณาส่งออก JSON');dyCurrent=id;dyWrite(dyKey,data);dyLast=JSON.stringify(data);dyStatus('บันทึกจดหมายในเครื่องแล้ว');return {id};}
+    const dyTemplates=[['วันเกิด','ขอให้วันพิเศษเต็มไปด้วยความสุข','ขอให้ปีนี้เต็มไปด้วยเรื่องดี ๆ และความสำเร็จในทุกสิ่งที่ตั้งใจ','#D8A7B1','pastel','confetti'],['ขอบคุณ','ขอบคุณจากใจ','ขอบคุณสำหรับทุกความช่วยเหลือและความทรงจำดี ๆ ที่มีให้กัน','#F3EAD8','gold','gold_sparkle'],['ให้กำลังใจ','ส่งกำลังใจถึงคุณ','ขอให้วันนี้เป็นวันที่ดี แม้จะมีเรื่องยาก ขอให้มีเวลาพักและค่อย ๆ ก้าวต่อไป','#7A8B76','ivory','fireflies'],['ขอโทษ','จดหมายแทนคำขอโทษ','ขอโทษสำหรับสิ่งที่เกิดขึ้น ฉันอยากรับผิดชอบและปรับปรุงให้ดีขึ้น','#B8A9C9','vintage','none'],['เพื่อน','ถึงเพื่อนที่แสนดี','ขอบคุณที่แบ่งปันทั้งเสียงหัวเราะและความทรงจำดี ๆ','#B08968','vintage','sakura'],['เรียนจบ','อีกหนึ่งบทของชีวิต','ยินดีกับความสำเร็จ ขอให้เส้นทางข้างหน้าเต็มไปด้วยโอกาส','#1E293B','gold','gold_sparkle'],['ครอบครัว','ขอบคุณที่อยู่เคียงข้าง','ขอบคุณที่คอยสนับสนุนและเป็นกำลังใจให้กันเสมอ','#8B2635','ivory','hearts'],['ถึงตัวเอง','ถึงฉันในอนาคต','หวังว่าจะยังจำความฝันและสิ่งเล็ก ๆ ที่ทำให้มีความสุขได้','#27272A','darkgold','gold_sparkle']];
+    function dyTemplatesDialog(){dyDialog('คลังเทมเพลต','<p>เลือกต้นแบบเพื่อแก้ไขต่อ (แทนที่ข้อความและธีมปัจจุบัน)</p><div class="dy-list" id="dy-template-list"></div>');dyTemplates.forEach(t=>{const b=document.createElement('button');b.className='dy-btn';b.style.borderLeft='8px solid '+t[3];b.textContent=t[0]+' · '+t[1];b.onclick=()=>{if(!confirm('ใช้เทมเพลตนี้แทนข้อความปัจจุบัน?'))return;state={...state,subject:t[1],body:t[2],envelopeColor:t[3],paperTheme:t[4],particleEffect:t[5]};renderAll();dy$('dy-dialog').close();};dy$('dy-template-list').append(b);});}
+    async function dyAccountDialog(){dyDialog('บัญชี DearYou',dyAccount?'<p>เข้าสู่ระบบแล้ว: <strong>'+escapeHtml(dyAccount)+'</strong></p><button id="dy-logout" class="dy-btn">ออกจากระบบ</button>':`<p>${dyServer?'บันทึกและแชร์ผ่านฐานข้อมูลจริง':'ยังไม่ได้เชื่อม Backend — เปิด server.py แล้วเข้าผ่าน localhost'}</p><label>ชื่อบัญชี</label><input id="dy-user" autocomplete="username" maxlength="32"><label>รหัสผ่าน (8 ตัวขึ้นไป)</label><input id="dy-pass" type="password" autocomplete="current-password" maxlength="128"><div class="dy-row"><button id="dy-login" class="dy-btn dy-primary">เข้าสู่ระบบ</button><button id="dy-register" class="dy-btn">สมัครสมาชิก</button></div>`);if(dyAccount)dyBind('dy-logout',async()=>{await dyAPI('/logout','POST');dyAccount=null;dyCurrent=null;dyResetShare();dyLoad({r:'',s:'',b:'',f:''});dyStatus('ออกจากระบบแล้ว');dy$('dy-dialog').close();});else for(const action of ['login','register'])dyBind('dy-'+action,async()=>{if(!dyServer)throw Error('ไม่พบ Backend');const j=await dyAPI('/'+action,'POST',{username:dy$('dy-user').value,password:dy$('dy-pass').value});dyAccount=j.username;dyCurrent=null;dyResetShare();dyStatus('บัญชี '+dyAccount);dy$('dy-dialog').close();});}
+    function dyFile(f,max,kind){return new Promise((resolve,reject)=>{if(!f||f.size>max||!f.type.startsWith(kind+'/'))return reject(Error('ชนิดไฟล์ไม่ถูกต้องหรือใหญ่เกินกำหนด'));const r=new FileReader();r.onerror=()=>reject(Error('อ่านไฟล์ไม่ได้'));r.onload=()=>resolve(r.result);r.readAsDataURL(f);});}
+    function dyMediaDialog(){dyDialog('ความทรงจำ & รูปแบบพิเศษ',`<label>รูปแบบ</label><select id="dy-mode"><option value="letter">จดหมายปกติ</option><option value="journey">Memory Journey</option><option value="gift">Surprise Box</option><option value="jar">Message Jar</option><option value="openwhen">Open When Letters</option></select><div class="dy-row"><label>ขนาดตัวอักษร <input type="number" min="14" max="30" id="dy-fontsize" value="${dyExtra.fontSize}"></label><label>จัดข้อความ <select id="dy-align"><option value="left">ซ้าย</option><option value="center">กลาง</option><option value="right">ขวา</option></select></label><label><input type="checkbox" id="dy-bold" ${dyExtra.bold?'checked':''}> ตัวหนา</label></div><h3>รูปภาพความทรงจำ (สูงสุด 5 ภาพ)</h3><input id="dy-photo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><label>คำบรรยายภาพ</label><input id="dy-caption" maxlength="500"><button id="dy-add-photo" class="dy-btn">เพิ่มรูป</button><div id="dy-photos" class="dy-list"></div><h3>เสียง (ไม่เกิน 1.4 MB)</h3><input id="dy-audio-file" type="file" accept="audio/*"><div class="dy-row"><button id="dy-add-audio" class="dy-btn">เพิ่มเสียง</button><button id="dy-remove-audio" class="dy-btn">ลบเสียง</button></div><div id="dy-audio-preview"></div><h3>การ์ด / ข้อความย่อย (สูงสุด 20)</h3><input id="dy-card-title" placeholder="หัวข้อ เช่น เปิดเมื่อเหนื่อย" maxlength="100"><textarea id="dy-card-body" placeholder="ข้อความ" maxlength="1500"></textarea><button id="dy-add-card" class="dy-btn">เพิ่มข้อความ</button><div id="dy-cards" class="dy-list"></div><div class="dy-row"><button id="dy-media-done" class="dy-btn dy-primary">เสร็จสิ้น</button></div>`);dy$('dy-mode').value=dyExtra.mode;dy$('dy-align').value=dyExtra.align;function update(){dyExtra.mode=dy$('dy-mode').value;dyExtra.align=dy$('dy-align').value;dyExtra.fontSize=Math.min(30,Math.max(14,Number(dy$('dy-fontsize').value)||18));dyExtra.bold=dy$('dy-bold').checked;dySyncExtra();}for(const id of ['dy-mode','dy-align','dy-fontsize','dy-bold'])dy$(id).onchange=update;function list(){dy$('dy-photos').replaceChildren();dyExtra.photos.forEach((p,i)=>{const item=document.createElement('div');item.className='dy-item';const im=document.createElement('img');im.src=p.src;im.style.cssText='width:70px;height:70px;object-fit:cover;display:inline-block;margin-right:10px';item.append(im,document.createTextNode(p.caption));const b=document.createElement('button');b.className='dy-btn';b.textContent='ลบ';b.onclick=()=>{dyExtra.photos.splice(i,1);list();dySyncExtra();};item.append(b);dy$('dy-photos').append(item);});dy$('dy-audio-preview').innerHTML=dyExtra.audio?`<audio controls src="${dyExtra.audio}" style="width:100%"></audio>`:'';dy$('dy-cards').replaceChildren();dyExtra.cards.forEach((c,i)=>{const item=document.createElement('div');item.className='dy-item';item.textContent=c.title+' · '+c.body;for(const [label,delta] of [['↑',-1],['↓',1],['ลบ',0]]){const b=document.createElement('button');b.className='dy-btn';b.textContent=label;b.onclick=()=>{if(delta===0)dyExtra.cards.splice(i,1);else if(i+delta>=0&&i+delta<dyExtra.cards.length)[dyExtra.cards[i],dyExtra.cards[i+delta]]=[dyExtra.cards[i+delta],dyExtra.cards[i]];list();dySyncExtra();};item.append(b);}dy$('dy-cards').append(item);});}list();dyBind('dy-add-photo',async()=>{if(dyExtra.photos.length>=5)throw Error('สูงสุด 5 ภาพ');const src=await dyFile(dy$('dy-photo-file').files[0],850000,'image');const next=dySanitize({...dyExtra,photos:[...dyExtra.photos,{src,caption:dy$('dy-caption').value}]});if(next.photos.length===dyExtra.photos.length)throw Error('ไม่รองรับชนิดภาพ');dyExtra=next;list();dySyncExtra();});dyBind('dy-add-audio',async()=>{const audio=await dyFile(dy$('dy-audio-file').files[0],1400000,'audio');if(!dySanitize({audio}).audio)throw Error('ไม่รองรับชนิดเสียง');dyExtra.audio=audio;list();dySyncExtra();});dyBind('dy-remove-audio',()=>{dyExtra.audio='';list();dySyncExtra();});dyBind('dy-add-card',()=>{if(dyExtra.cards.length>=20)throw Error('สูงสุด 20 ข้อความ');if(!dy$('dy-card-body').value.trim())throw Error('กรอกข้อความก่อน');dyExtra.cards.push({title:dy$('dy-card-title').value,body:dy$('dy-card-body').value});dy$('dy-card-title').value=dy$('dy-card-body').value='';list();dySyncExtra();});dyBind('dy-media-done',()=>{update();dy$('dy-dialog').close();});}
+    function dyDateInput(t){if(!t)return '';const d=new Date(t*1000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+    async function dyShareDialog(){
+      const local=!['http:','https:'].includes(location.protocol)||dyLocalAddress(new URL(location.href));
+      const defaultViewer=local?'':location.origin+location.pathname;
+      dyDialog('ส่งจดหมาย & ส่งออก',`<div class="dy-item"><strong id="dy-connection">กำลังตรวจสอบเซิร์ฟเวอร์…</strong><p id="dy-connection-help"></p><button class="dy-btn" id="dy-reconnect">ตรวจสอบการเชื่อมต่ออีกครั้ง</button></div>
+      <h3>1. ลิงก์จากฐานข้อมูล (ตั้งรหัสผ่าน / ล็อกเวลาได้)</h3>
+      <div id="dy-inline-auth" class="dy-item hidden"><label>ชื่อบัญชี</label><input id="dy-inline-user" autocomplete="username" maxlength="32"><label>รหัสผ่านบัญชี (8 ตัวขึ้นไป)</label><input id="dy-inline-pass" type="password" autocomplete="current-password" maxlength="128"><div class="dy-row"><button id="dy-inline-login" class="dy-btn dy-primary">เข้าสู่ระบบ</button><button id="dy-inline-register" class="dy-btn">สมัครสมาชิก</button></div></div>
+      <label>รหัสผ่านเปิดจดหมาย ${dyProtected?'(เว้นว่างเพื่อเก็บรหัสเดิม)':''}</label><input id="dy-share-pw" type="password" maxlength="128" placeholder="ไม่บังคับ"><label><input type="checkbox" id="dy-clear-pw"> ลบรหัสผ่านเดิม</label><label>วันเปิดอ่าน (Time Capsule)</label><input id="dy-unlock" type="datetime-local" value="${dyDateInput(dyShare.unlock_at)}"><label>วันหมดอายุ</label><input id="dy-expire" type="datetime-local" value="${dyDateInput(dyShare.expires_at)}"><div class="dy-row"><button id="dy-publish" class="dy-btn dy-primary" disabled>สร้างลิงก์จากฐานข้อมูล</button><button id="dy-revoke" class="dy-btn" disabled>ยกเลิกแชร์</button></div>
+      <h3>2. ลิงก์แบบไม่ล็อก (ไม่ต้องสมัครบัญชี)</h3><p>ต้องนำ DearYou.html ฉบับนี้ขึ้นเว็บโฮสต์ก่อน แล้วใช้ URL ของหน้าเว็บนั้น ข้อมูลจะอยู่ในลิงก์แบบ Base64 ไม่ใช่การเข้ารหัส และไม่สามารถยกเลิกหรือกำหนดรหัสผ่านได้ ไม่ควรใช้กับข้อมูลส่วนตัว</p><label>URL เว็บไซต์ที่โฮสต์แล้ว (HTTPS)</label><input id="dy-viewer-url" type="url" placeholder="https://เว็บไซต์ของคุณ/DearYou.html" value="${escapeHtml(defaultViewer)}"><button id="dy-legacy" class="dy-btn">สร้างลิงก์แบบไม่ล็อก</button>
+      <h3>ลิงก์ที่สร้าง</h3><input id="dy-link" readonly placeholder="ลิงก์จะปรากฏที่นี่"><div class="dy-row"><button id="dy-copy" class="dy-btn">คัดลอก</button><button id="dy-link-preview" class="dy-btn">เปิดลิงก์</button><button id="dy-test" class="dy-btn">ทดลองเปิดซอง</button></div><h3>3. ส่งออกเป็นไฟล์ (ไม่ต้องมีเซิร์ฟเวอร์)</h3><p>ส่งไฟล์ HTML ให้ผู้รับเปิดใน Chrome ได้ทันที ส่วนไฟล์ JSON ใช้สำรองโปรเจกต์ ไฟล์เหล่านี้ไม่สามารถยกเลิกหรือล็อกเวลาได้</p><div class="dy-row"><button id="dy-html" class="dy-btn">ดาวน์โหลด HTML เปิดอ่าน</button><button id="dy-json" class="dy-btn">JSON โปรเจกต์</button><button id="dy-load-json" class="dy-btn">นำเข้า JSON</button></div>`);
+      function showConnection(){if(!dy$('dy-connection'))return;dy$('dy-connection').textContent=dyServer?(dyAccount?'เชื่อมต่อแล้ว · '+dyAccount:'เชื่อมต่อแล้ว · กรุณาเข้าสู่ระบบ'):'ยังไม่มี Backend';dy$('dy-connection-help').textContent=dyServer?(local?'เซิร์ฟเวอร์นี้เป็น local/LAN ลิงก์ไม่ได้เปิดให้ทุกคนบนอินเทอร์เน็ต ต้อง Deploy ก่อนส่งให้คนภายนอก':'ลิงก์ใช้เซิร์ฟเวอร์ปัจจุบัน ผู้รับไม่ต้องมีบัญชี'):(location.protocol==='file:'?'คุณเปิดไฟล์โดยตรง ให้เปิด Terminal ในโฟลเดอร์เดียวกัน รัน python3 server.py แล้วเปิด http://127.0.0.1:8000 หรือใช้ลิงก์แบบไม่ล็อกหลังโฮสต์ไฟล์':'ไม่พบ API ของ DearYou ที่เว็บไซต์นี้ หากเป็น Static Hosting ให้ใช้วิธีที่ 2');dy$('dy-inline-auth').classList.toggle('hidden',!dyServer||!!dyAccount);dy$('dy-publish').disabled=!dyServer||!dyAccount;dy$('dy-revoke').disabled=!dyServer||!dyAccount||!dyShare.published;}
+      const putLink=token=>{dy$('dy-link').value=location.origin+location.pathname+'?share='+token;};
+      if(dyShare.share_token&&['http:','https:'].includes(location.protocol))putLink(dyShare.share_token);
+      dyBind('dy-reconnect',async()=>{await dyRefreshConnection();showConnection();});
+      for(const action of ['login','register'])dyBind('dy-inline-'+action,async()=>{const j=await dyAPI('/'+action,'POST',{username:dy$('dy-inline-user').value,password:dy$('dy-inline-pass').value});dyAccount=j.username;dyServer=true;dyCurrent=null;dyResetShare();dy$('dy-inline-pass').value='';dyStatus('บัญชี '+dyAccount);showConnection();dyFeedback('เข้าสู่ระบบแล้ว กดสร้างลิงก์ได้เลย',true);});
+      dyBind('dy-publish',async()=>{const btn=dy$('dy-publish');btn.disabled=true;try{const date=id=>dy$(id).value?Math.floor(new Date(dy$(id).value).getTime()/1000):0;const j=await dySave(true,{password:dy$('dy-share-pw').value,keep_password:!dy$('dy-clear-pw').checked&&dyProtected,unlock_at:date('dy-unlock'),expires_at:date('dy-expire'),published:true});putLink(j.share_token);dy$('dy-share-pw').value='';dyFeedback(local?'สร้างลิงก์ local/LAN แล้ว — ยังไม่ใช่ลิงก์สาธารณะ':'สร้างลิงก์แล้ว',true);}catch(e){if(e.status===401)await dyRefreshConnection();throw e;}finally{showConnection();}});
+      dyBind('dy-revoke',async()=>{if(!dyAccount||!dyCurrent||dyCurrent.startsWith('local-'))throw Error('ไม่มีจดหมายออนไลน์');await dyAPI('/letters/'+dyCurrent,'POST');dyShare.published=false;dyShare.share_token=null;dy$('dy-link').value='';showConnection();dyFeedback('ยกเลิกแชร์แล้ว',true);});
+      dyBind('dy-copy',async()=>{const i=dy$('dy-link');if(!i.value)throw Error('ยังไม่มีลิงก์');try{await navigator.clipboard.writeText(i.value);}catch{i.select();if(!document.execCommand('copy'))throw Error('เลือกข้อความแล้ว กรุณาคัดลอกเอง');}dyFeedback('คัดลอกแล้ว',true);});
+      dyBind('dy-link-preview',()=>{if(!dy$('dy-link').value)throw Error('ยังไม่มีลิงก์');window.open(dy$('dy-link').value,'_blank','noopener,noreferrer');});
+      dyBind('dy-legacy',()=>{let u;try{u=new URL(dy$('dy-viewer-url').value.trim());}catch{throw Error('ใส่ URL ของหน้า DearYou ที่โฮสต์แล้วก่อน');}if(u.protocol!=='https:'||u.username||u.password||dyLocalAddress(u))throw Error('ต้องใช้ URL HTTPS ของเว็บไซต์ที่ผู้รับเข้าถึงได้');if(dyExtra.photos.length||dyExtra.audio)throw Error('จดหมายที่มีรูปหรือเสียงต้องใช้ Backend หรือส่งออก HTML');if(dy$('dy-share-pw').value||dy$('dy-unlock').value||dy$('dy-expire').value||dyProtected)throw Error('ตั้งค่าล็อกไว้ — ใช้ลิงก์ฐานข้อมูล หรือยกเลิกการตั้งค่าล็อกก่อน');if(!confirm('ลิงก์นี้มีข้อมูลจดหมายอยู่ใน URL ไม่เข้ารหัส และยกเลิกไม่ได้ ตรวจสอบว่าเป็นหน้า DearYou ของคุณเองก่อนส่ง ต้องการสร้างหรือไม่?'))return;u.search='';u.hash='letter='+encodeUtf8ToUrlSafeBase64(JSON.stringify(dySnapshot()));if(u.href.length>12000)throw Error('ข้อความยาวเกินไป ใช้ลิงก์ฐานข้อมูลหรือส่งออก HTML');dy$('dy-link').value=u.href;dyFeedback('สร้างลิงก์แบบไม่ล็อกแล้ว — ต้องทดสอบเปิด URL ที่โฮสต์ก่อนส่ง',true);});
+      dyBind('dy-test',()=>{dy$('dy-dialog').close();enterReceiverMode(false);});dyBind('dy-html',()=>exportStandaloneHtmlFile());dyBind('dy-json',()=>dyDownload(JSON.stringify(dySnapshot(),null,2),'DearYou-project.json','application/json'));dyBind('dy-load-json',()=>dy$('dy-import').click());
+      showConnection();await dyRefreshConnection();showConnection();
+    }
+    async function dyLibrary(){dyDialog('จดหมายของฉัน','<input id="dy-search" placeholder="ค้นหาหัวข้อหรือผู้รับ"><div class="dy-list" id="dy-items"></div>');const remote=dyAccount&&dyServer;let rows=remote?(await dyAPI('/letters')).letters:dyRead(dyLibraryKey,[]);if(!Array.isArray(rows))rows=[];function render(){const q=dy$('dy-search').value.toLowerCase();dy$('dy-items').replaceChildren();for(const row of rows.filter(x=>((x.subject||x.data?.s||'')+' '+(x.recipient||x.data?.r||'')).toLowerCase().includes(q))){const div=document.createElement('div');div.className='dy-item';const title=document.createElement('strong');title.textContent=row.subject||row.data?.s||'ไม่มีหัวข้อ';const sub=document.createElement('small');sub.textContent=(row.recipient||row.data?.r||'')+' · '+(row.published?'แชร์แล้ว':'ฉบับร่าง');div.append(title,sub);const actions=document.createElement('div');actions.className='dy-row';const add=(label,fn)=>{let b=document.createElement('button');b.className='dy-btn';b.textContent=label;b.onclick=async()=>{try{await fn();}catch(e){dyFeedback(e.message);}};actions.append(b);};add('แก้ไข',async()=>{const x=remote?await dyAPI('/letters/'+row.id):row;dyCurrent=row.id;dyResetShare();if(remote){dyProtected=x.protected;dyShare=x;}dyLoad(x.data);dy$('dy-dialog').close();});add('ทำสำเนา',async()=>{const x=remote?await dyAPI('/letters/'+row.id):row;dyCurrent=null;dyResetShare();dyLoad(x.data);dy$('dy-dialog').close();});add('ลบ',async()=>{if(!confirm('ลบจดหมายฉบับนี้?'))return;if(remote)await dyAPI('/letters/'+row.id,'DELETE');rows=rows.filter(x=>x.id!==row.id);if(!remote&&!dyWrite(dyLibraryKey,rows))throw Error('บันทึกไม่สำเร็จ');if(dyCurrent===row.id){dyCurrent=null;dyResetShare();}render();});div.append(actions);dy$('dy-items').append(div);}if(!dy$('dy-items').children.length)dy$('dy-items').textContent='ไม่พบจดหมาย';}dy$('dy-search').oninput=render;render();}
+    async function dyPublic(token,pw){clearInterval(dyTimer);const gate=dy$('dy-gate');gate.classList.remove('hidden');dy$('creator-header').classList.add('hidden');dy$('creator-studio').classList.add('hidden');dy$('dy-gate-msg').textContent='กำลังโหลด...';dy$('dy-unlock-form').classList.add('hidden');dy$('dy-retry').classList.add('hidden');try{const j=await dyAPI('/public/'+encodeURIComponent(token),pw===undefined?'GET':'POST',pw===undefined?undefined:{password:pw});dyLoad(j.data);gate.classList.add('hidden');enterReceiverMode(true);}catch(e){clearInterval(dyTimer);if(e.status===423){const until=e.info.unlock_at*1000;const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));dy$('dy-gate-msg').textContent='เปิดได้วันที่ '+new Date(until).toLocaleString('th-TH')+' · อีก '+Math.floor(left/86400)+' วัน '+Math.floor(left%86400/3600)+' ชม. '+Math.floor(left%3600/60)+' นาที '+left%60+' วินาที';if(left===0){clearInterval(dyTimer);dy$('dy-gate-msg').textContent='ถึงเวลาแล้ว กดลองใหม่เพื่อให้เซิร์ฟเวอร์ตรวจสอบ';}};tick();dyTimer=setInterval(tick,1000);}else dy$('dy-gate-msg').textContent=e.message;dy$('dy-unlock-form').classList.toggle('hidden',e.status!==401);dy$('dy-retry').classList.toggle('hidden',e.status===401);}}
+    function dyBoot(shared){dyResetShare();dy$('dy-close').onclick=()=>dy$('dy-dialog').close();dy$('dy-new').onclick=dyNew;dy$('dy-templates').onclick=dyTemplatesDialog;dy$('dy-media').onclick=dyMediaDialog;dy$('dy-library').onclick=()=>dyLibrary().catch(e=>dyFeedback(e.message));dy$('dy-save').onclick=()=>dySave().then(()=>showToast('บันทึกแล้ว')).catch(e=>showToast(e.message));dy$('dy-account').onclick=dyAccountDialog;dy$('btn-open-share').onclick=exportStandaloneHtmlFile;dy$('dy-share-online').onclick=dyShareDialog;dy$('dy-import').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>10000000)throw Error('ไฟล์ไม่ถูกต้อง');const p=JSON.parse(await f.text());if(!p||typeof p!=='object'||Array.isArray(p)||typeof p.b!=='string')throw Error('ไม่ใช่โปรเจกต์ DearYou');dyCurrent=null;dyResetShare();dyLoad(p);dy$('dy-dialog').close();showToast('นำเข้าแล้ว');}catch(err){dyFeedback(err.message);}e.target.value='';};const token=new URLSearchParams(location.search).get('share');if(token){dy$('dy-unlock-form').onsubmit=e=>{e.preventDefault();dyPublic(token,dy$('dy-unlock-pw').value);};dy$('dy-retry').onclick=()=>dyPublic(token);dy$('dy-gate-back').onclick=()=>location.href=location.pathname;dyPublic(token);}else if(!shared){const draft=dyRead(dyKey,null);if(draft)dyLoad(draft);}if(!window.DY_EXPORT&&!token&&location.protocol!=='file:')dyRefreshConnection();dyLast=JSON.stringify(dySnapshot());setInterval(dyDraftTick,900);}
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootApplication);
+    } else {
+      bootApplication();
+    }
+  </script>
+
+</body></html>
